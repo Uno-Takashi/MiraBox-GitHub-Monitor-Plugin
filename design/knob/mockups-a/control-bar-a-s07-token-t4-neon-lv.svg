@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="12" y="24" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">GitHub</text>
+  <text x="164" y="24" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#9a8fb0"></text>
+  
+  <g color="#ff2b5e" filter="url(#glow)" transform="translate(10 34) scale(0.32)"><path fill="currentColor" fill-rule="evenodd" d="M24 72 A24 24 0 1 0 72 72 A24 24 0 1 0 24 72 Z M38 72 A10 10 0 1 0 58 72 A10 10 0 1 0 38 72 Z"/>
+<path fill="currentColor" d="M66 64 H124 V80 H114 V96 H100 V80 H92 V90 H80 V80 H66 Z"/></g>
+  <text x="64" y="62" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="24" fill="#4f4a5a" filter="url(#glow)">TOKEN</text>
+  <text x="64" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#9a8fb0">expired or revoked</text>
+  <text x="12" y="102" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">PR --</text>
+  <text x="54" y="102" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">IS --</text>
+  <text x="96" y="102" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">AL --</text>
+  <text x="164" y="102" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#9a8fb0"></text>
+</svg>

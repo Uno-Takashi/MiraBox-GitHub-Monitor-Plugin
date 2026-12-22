@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="12" y="24" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">my-plugin</text>
+  <text x="164" y="24" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8a93a6">3/12</text>
+  
+  <g color="#4a4f5a" filter="url(#glow)" transform="translate(10 34) scale(0.32)"><path class="accent" fill="currentColor" fill-rule="evenodd" d="M16 72 A56 56 0 1 0 128 72 A56 56 0 1 0 16 72 Z M33.69 73 L63 102.31 L110.31 55 L99 43.69 L63 79.69 L45 61.69 Z"/></g>
+  <text x="64" y="62" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="24" fill="#4a4f5a" filter="url(#glow)">passing</text>
+  <text x="64" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#ffd60a">RATE LIMIT  14:05</text>
+  <text x="12" y="102" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">PR 3</text>
+  <text x="54" y="102" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">IS 1</text>
+  <text x="96" y="102" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">AL !</text>
+  <text x="164" y="102" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#8a93a6">12m</text>
+</svg>

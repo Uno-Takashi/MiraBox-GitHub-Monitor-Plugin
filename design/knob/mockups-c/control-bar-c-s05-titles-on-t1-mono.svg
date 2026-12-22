@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
   <rect width="176" height="112" fill="#000000"/>
   <text x="12" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="22" fill="#ffffff">#128</text>
   <text x="164" y="24" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">2/7</text>
   
   <text x="12" y="45" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">Coalesce fast knob turns</text>
-  <g color="#ffffff" transform="translate(10 53) scale(0.21)"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
-  <circle cx="72" cy="72" r="50"/>
-  <path class="accent" stroke="currentColor" stroke-width="12" d="M49 74 L64 89 L95 58"/>
-</g></g>
-  <text x="48" y="69" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">checks passing</text>
+  <g color="#ffffff" filter="none" transform="translate(10 53) scale(0.21)"><path class="accent" fill="currentColor" fill-rule="evenodd" d="M16 72 A56 56 0 1 0 128 72 A56 56 0 1 0 16 72 Z M33.69 73 L63 102.31 L110.31 55 L99 43.69 L63 79.69 L45 61.69 Z"/></g>
+  <text x="48" y="69" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff" filter="none">checks passing</text>
   <text x="48" y="87" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">review required</text>
   
   <rect x="12" y="100" width="152" height="4" rx="2" fill="#3c3c3c"/>

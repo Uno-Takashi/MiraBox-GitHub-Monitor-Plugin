@@ -1,0 +1,362 @@
+[
+  {
+    "label": "A",
+    "file": "design/colour/plugin/filled-plugin-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/colour/plugin/filled-plugin-flat.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/colour/plugin/filled-plugin-duotone.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/colour/plugin/filled-plugin-gradient.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/colour/plugin/filled-plugin-pastel.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/colour/plugin/filled-plugin-neon.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/colour/plugin/filled-plugin-off.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/colour/plugin/filled-plugin-neon-cm.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/colour/plugin/filled-plugin-neon-lv.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/colour/plugin/filled-plugin-neon-gradient.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/colour/ci/filled-ci-pass-mono.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/colour/ci/filled-ci-pass-flat.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/colour/ci/filled-ci-pass-duotone.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/colour/ci/filled-ci-pass-gradient.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/colour/ci/filled-ci-pass-pastel.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/colour/ci/filled-ci-pass-neon.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/colour/ci/filled-ci-pass-off.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/colour/ci/filled-ci-pass-neon-cm.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/colour/ci/filled-ci-pass-neon-lv.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/colour/ci/filled-ci-pass-neon-gradient.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/colour/ci/filled-ci-fail-mono.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/colour/ci/filled-ci-fail-flat.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/colour/ci/filled-ci-fail-duotone.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/colour/ci/filled-ci-fail-gradient.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/colour/ci/filled-ci-fail-pastel.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/colour/ci/filled-ci-fail-neon.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/colour/ci/filled-ci-fail-off.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/colour/ci/filled-ci-fail-neon-cm.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/colour/ci/filled-ci-fail-neon-lv.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/colour/ci/filled-ci-fail-neon-gradient.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/colour/ci/filled-ci-running-mono.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/colour/ci/filled-ci-running-flat.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/colour/ci/filled-ci-running-duotone.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/colour/ci/filled-ci-running-gradient.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/colour/ci/filled-ci-running-pastel.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/colour/ci/filled-ci-running-neon.svg"
+  },
+  {
+    "label": "AK",
+    "file": "design/colour/ci/filled-ci-running-off.svg"
+  },
+  {
+    "label": "AL",
+    "file": "design/colour/ci/filled-ci-running-neon-cm.svg"
+  },
+  {
+    "label": "AM",
+    "file": "design/colour/ci/filled-ci-running-neon-lv.svg"
+  },
+  {
+    "label": "AN",
+    "file": "design/colour/ci/filled-ci-running-neon-gradient.svg"
+  },
+  {
+    "label": "AO",
+    "file": "design/colour/prs/filled-prs-mono.svg"
+  },
+  {
+    "label": "AP",
+    "file": "design/colour/prs/filled-prs-flat.svg"
+  },
+  {
+    "label": "AQ",
+    "file": "design/colour/prs/filled-prs-duotone.svg"
+  },
+  {
+    "label": "AR",
+    "file": "design/colour/prs/filled-prs-gradient.svg"
+  },
+  {
+    "label": "AS",
+    "file": "design/colour/prs/filled-prs-pastel.svg"
+  },
+  {
+    "label": "AT",
+    "file": "design/colour/prs/filled-prs-neon.svg"
+  },
+  {
+    "label": "AU",
+    "file": "design/colour/prs/filled-prs-off.svg"
+  },
+  {
+    "label": "AV",
+    "file": "design/colour/prs/filled-prs-neon-cm.svg"
+  },
+  {
+    "label": "AW",
+    "file": "design/colour/prs/filled-prs-neon-lv.svg"
+  },
+  {
+    "label": "AX",
+    "file": "design/colour/prs/filled-prs-neon-gradient.svg"
+  },
+  {
+    "label": "AY",
+    "file": "design/colour/notifications/filled-notifications-mono.svg"
+  },
+  {
+    "label": "AZ",
+    "file": "design/colour/notifications/filled-notifications-flat.svg"
+  },
+  {
+    "label": "BA",
+    "file": "design/colour/notifications/filled-notifications-duotone.svg"
+  },
+  {
+    "label": "BB",
+    "file": "design/colour/notifications/filled-notifications-gradient.svg"
+  },
+  {
+    "label": "BC",
+    "file": "design/colour/notifications/filled-notifications-pastel.svg"
+  },
+  {
+    "label": "BD",
+    "file": "design/colour/notifications/filled-notifications-neon.svg"
+  },
+  {
+    "label": "BE",
+    "file": "design/colour/notifications/filled-notifications-off.svg"
+  },
+  {
+    "label": "BF",
+    "file": "design/colour/notifications/filled-notifications-neon-cm.svg"
+  },
+  {
+    "label": "BG",
+    "file": "design/colour/notifications/filled-notifications-neon-lv.svg"
+  },
+  {
+    "label": "BH",
+    "file": "design/colour/notifications/filled-notifications-neon-gradient.svg"
+  },
+  {
+    "label": "BI",
+    "file": "design/colour/releases/filled-releases-mono.svg"
+  },
+  {
+    "label": "BJ",
+    "file": "design/colour/releases/filled-releases-flat.svg"
+  },
+  {
+    "label": "BK",
+    "file": "design/colour/releases/filled-releases-duotone.svg"
+  },
+  {
+    "label": "BL",
+    "file": "design/colour/releases/filled-releases-gradient.svg"
+  },
+  {
+    "label": "BM",
+    "file": "design/colour/releases/filled-releases-pastel.svg"
+  },
+  {
+    "label": "BN",
+    "file": "design/colour/releases/filled-releases-neon.svg"
+  },
+  {
+    "label": "BO",
+    "file": "design/colour/releases/filled-releases-off.svg"
+  },
+  {
+    "label": "BP",
+    "file": "design/colour/releases/filled-releases-neon-cm.svg"
+  },
+  {
+    "label": "BQ",
+    "file": "design/colour/releases/filled-releases-neon-lv.svg"
+  },
+  {
+    "label": "BR",
+    "file": "design/colour/releases/filled-releases-neon-gradient.svg"
+  },
+  {
+    "label": "BS",
+    "file": "design/colour/alerts/filled-alerts-mono.svg"
+  },
+  {
+    "label": "BT",
+    "file": "design/colour/alerts/filled-alerts-flat.svg"
+  },
+  {
+    "label": "BU",
+    "file": "design/colour/alerts/filled-alerts-duotone.svg"
+  },
+  {
+    "label": "BV",
+    "file": "design/colour/alerts/filled-alerts-gradient.svg"
+  },
+  {
+    "label": "BW",
+    "file": "design/colour/alerts/filled-alerts-pastel.svg"
+  },
+  {
+    "label": "BX",
+    "file": "design/colour/alerts/filled-alerts-neon.svg"
+  },
+  {
+    "label": "BY",
+    "file": "design/colour/alerts/filled-alerts-off.svg"
+  },
+  {
+    "label": "BZ",
+    "file": "design/colour/alerts/filled-alerts-neon-cm.svg"
+  },
+  {
+    "label": "CA",
+    "file": "design/colour/alerts/filled-alerts-neon-lv.svg"
+  },
+  {
+    "label": "CB",
+    "file": "design/colour/alerts/filled-alerts-neon-gradient.svg"
+  },
+  {
+    "label": "CC",
+    "file": "design/colour/contributions/filled-contributions-mono.svg"
+  },
+  {
+    "label": "CD",
+    "file": "design/colour/contributions/filled-contributions-flat.svg"
+  },
+  {
+    "label": "CE",
+    "file": "design/colour/contributions/filled-contributions-duotone.svg"
+  },
+  {
+    "label": "CF",
+    "file": "design/colour/contributions/filled-contributions-gradient.svg"
+  },
+  {
+    "label": "CG",
+    "file": "design/colour/contributions/filled-contributions-pastel.svg"
+  },
+  {
+    "label": "CH",
+    "file": "design/colour/contributions/filled-contributions-neon.svg"
+  },
+  {
+    "label": "CI",
+    "file": "design/colour/contributions/filled-contributions-off.svg"
+  },
+  {
+    "label": "CJ",
+    "file": "design/colour/contributions/filled-contributions-neon-cm.svg"
+  },
+  {
+    "label": "CK",
+    "file": "design/colour/contributions/filled-contributions-neon-lv.svg"
+  },
+  {
+    "label": "CL",
+    "file": "design/colour/contributions/filled-contributions-neon-gradient.svg"
+  }
+]

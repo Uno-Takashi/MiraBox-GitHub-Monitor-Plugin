@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+
+<rect width="144" height="144" fill="#dfedfe"/>
+<g color="#2b4a71" transform="translate(0 0) scale(1)">
+
+<path class="accent" fill="#60a5fa" fill-rule="evenodd" d="M22 22 H70 L124 76 L76 124 L22 70 Z M38 48 A10 10 0 1 0 58 48 A10 10 0 1 0 38 48 Z" color="#60a5fa"/>
+
+</g>
+</svg>

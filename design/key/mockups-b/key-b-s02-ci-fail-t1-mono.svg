@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
   <rect width="144" height="144" fill="#000000"/>
-  <g color="#ffffff" transform="translate(10 10) scale(0.24)"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
-  <circle cx="72" cy="72" r="50"/>
-  <path class="accent" stroke="currentColor" stroke-width="12" d="M55 55 L89 89 M89 55 L55 89"/>
-</g></g>
+  <g color="#ffffff" filter="none" transform="translate(10 10) scale(0.24)"><path class="accent" fill="currentColor" fill-rule="evenodd" d="M16 72 A56 56 0 1 0 128 72 A56 56 0 1 0 16 72 Z M56.44 98.87 L72 83.31 L87.56 98.87 L98.87 87.56 L83.31 72 L98.87 56.44 L87.56 45.13 L72 60.69 L56.44 45.13 L45.13 56.44 L60.69 72 L45.13 87.56 Z"/></g>
   <text x="134" y="32" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c"></text>
-  <text x="72" y="92" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="40" fill="#ffffff">FAIL</text>
+  <text x="72" y="92" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="40" fill="#ffffff" filter="none">FAIL</text>
   <text x="72" y="126" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">my-plugin</text>
   
 </svg>

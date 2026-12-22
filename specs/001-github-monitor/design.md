@@ -147,33 +147,113 @@ token-expired AK-AM, rate-limited AN-AP, offline AQ-AS, private-hidden AT-AV.
 
 Chosen (2026-12-23): **layout B** (value first).
 
+## Colour round 2 (filled family)
+
+Prepared 2026-12-23 for the chosen filled family. Round 1's sheets above stay as the record of round 1 (their
+source files were replaced; they are in git history at commit `bca3012`).
+
+### Icon treatments
+
+[design/colour-round-2/sheet.png](design/colour-round-2/sheet.png): one row per subject, one column per treatment
+(letters in `design/colour-round-2/labels.json`).
+
+| Letters (row) | Subject |
+|---|---|
+| A-J | plugin |
+| K-T | CI pass |
+| U-AD | CI fail |
+| AE-AN | CI running |
+| AO-AX | pull requests |
+| AY-BH | notifications (not in v1; for a later feature) |
+| BI-BR | releases |
+| BS-CB | alerts |
+| CC-CL | contributions |
+
+| Column | Treatment | Colours |
+|---|---|---|
+| 1 | mono | white on black |
+| 2 | flat | neutral accent on a dark tile: #60a5fa (CI: status hues) |
+| 3 | duotone | white, accent parts #60a5fa (CI: the badge in its status hue) |
+| 4 | gradient | #60a5fa to #a78bfa |
+| 5 | pastel | pale tile of the accent hue |
+| 6 | neon | glowing #60a5fa with #a78bfa accent parts |
+| 7 | off | dim grey (#5a5a5a), for a stale or disabled key |
+| 8 | neon cyan + magenta | glowing #00f0ff lines, #ff2bd6 accent parts |
+| 9 | neon violet + lime | glowing #b026ff lines, #c6ff00 accent parts |
+| 10 | neon gradient | glowing gradient #00f0ff to #ff2bd6 |
+
+The neutral accent is a soft blue, not one of GitHub's brand colours. CI icons keep their status hues in every
+column so the state stays readable: neutral pass #34d399 / #4ade80, fail #ef4444 / #f43f5e, running #f5a623 /
+#facc15. Fluorescent pass is #39ff88 (column 8) or #c6ff00 (column 9); fail is #ff2b5e; running is #ffd60a. In the
+neon gradient, pass runs #39ff88 to #00f0ff, fail #ff2b5e to #ff2bd6 and running #ffd60a to #ff8a00. Filled CI
+badges are accent parts, so in columns 8 and 9 the badge takes the status colour and the running ring takes the
+palette colour.
+
+### Control bar and key face themes
+
+The chosen layouts with the filled symbols. The four columns are the themes **mono** (default), **status**,
+**neon-cm** (fluorescent cyan + magenta) and **neon-lv** (fluorescent violet + lime). The fluorescent themes add a
+soft glow to the symbol and the value. Their value text follows the state's colour (pass, fail, running, warn), so a
+failure never reads cyan or lime. Round 1's "blue" theme is left out of round 2; round 1's sheets still show it.
+
+| Sheet | Rows (states) and letters (mono, status, neon-cm, neon-lv) |
+|---|---|
+| [design/control-bar-round-2-a/sheet.png](design/control-bar-round-2-a/sheet.png) (repository browser, layout A) | passing A-D, failing E-H, running I-L, no-ci M-P, loading Q-T, setup U-X, token Y-AB, rate-limited AC-AF, offline AG-AJ, private-hidden AK-AN |
+| [design/control-bar-round-2-c/sheet.png](design/control-bar-round-2-c/sheet.png) (PR queue, layout C) | checks-passing A-D, checks-failing E-H, checks-running + draft I-L, approved M-P, titles-on Q-T, private-hidden U-X, empty Y-AB, setup AC-AF, rate-limited AG-AJ, offline AK-AN |
+| [design/control-bar-round-2-d/sheet.png](design/control-bar-round-2-d/sheet.png) (heatmap, layout D) | normal A-D, none-today E-H, scrolled I-L, loading M-P, setup Q-T, rate-limited U-X, offline Y-AB |
+| [design/key-faces-round-2-b/sheet.png](design/key-faces-round-2-b/sheet.png) (key face, layout B) | ci-pass A-D, ci-fail E-H, ci-running I-L, ci-none M-P, prs Q-T, contributions U-X, alerts-hidden Y-AB, releases AC-AF, platform-minor AG-AJ, budget AK-AN, setup AO-AR, token-expired AS-AV, rate-limited AW-AZ, offline BA-BD, private-hidden BE-BH |
+
+The notifications row was dropped from the key states (story 9 is out of v1).
+
+| State colour | mono | status | neon-cm | neon-lv |
+|---|---|---|---|---|
+| pass (symbol / value) | white / white | #34d399 / white | #39ff88 / #39ff88 | #c6ff00 / #c6ff00 |
+| fail | white / white | #ef4444 / white | #ff2b5e / #ff2b5e | #ff2b5e / #ff2b5e |
+| running | white / white | #f5a623 / white | #ffd60a / #ffd60a | #ffd60a / #ffd60a |
+| count (PRs, releases) | white | #60a5fa | #ff2bd6 symbol, #00f0ff value | #c77dff symbol, #c6ff00 value |
+| warn (set up, rate limit, expiry marker, alerts) | white | #f5a623 | #ffd60a | #ffd60a |
+| faded (stale value and symbol) | #5a5a5a | #5a5a5a | #4a4f5a | #4f4a5a |
+| heatmap, 5 levels | greys | #1a2420 to #86efac | #0d1418, #06465a, #0098b8, #00f0ff, #ff2bd6 | #130e1c, #3b1a66, #7e22ce, #b026ff, #c6ff00 |
+| glow | none | none | blur 1.6 px | blur 1.6 px |
+
+Chosen: **not yet**.
+
 ## Questions for the user
 
-Answered on 2026-12-23 (see "Decisions"). Open questions are listed under "Colour round 2".
+Round 1 was answered on 2026-12-23 (see "Decisions"). Open for round 2:
+
+1. Icon colour for the keys and the plugin icon: which column of colour round 2 (1-10)? Changes such as "column 8
+   but the tag from column 9" are welcome.
+2. Colour themes to offer besides mono for the control bar and keys: status, neon-cm, neon-lv (any number, or
+   none)?
+3. Stale or disabled keys: the "off" grey of column 7, or the faded colours of the themes?
 
 ## Regenerating
 
-- Source SVGs (repository root): `design/icons/<subject>/<family>-<subject>[-state].svg`, the colour treatments in
-  `design/colour/<subject>/`, control-bar layouts `design/control-bar-{a,b,c,d}.svg` with
-  `design/states-repo-a.json`, `states-repo-b.json`, `states-prs.json`, `states-heatmap.json`; key layouts
-  `design/key-{a,b,c}.svg` with `design/states-key.json`; mockups in `design/knob/mockups-*` and
-  `design/key/mockups-*`. The chosen icons will go to `design/final/` (step 3, stage C).
-- The icon candidates and the layout templates were generated by `design/tools/make_icons.py` and
-  `design/tools/make_layouts.py` (the layouts embed the rounded glyphs: run it again after the family is chosen,
-  with the chosen family's files). Edit the SVGs by hand for small changes.
+- Source SVGs (repository root): `design/icons/<subject>/<family>-<subject>[-state].svg`; colour treatments in
+  `design/colour/<subject>/` (`rounded-*` from round 1, `filled-*` from round 2); control-bar layouts
+  `design/control-bar-{a,b,c,d}.svg` with `design/states-repo-a.json`, `states-repo-b.json`, `states-prs.json`,
+  `states-heatmap.json`; key layouts `design/key-{a,b,c}.svg` with `design/states-key.json`. All of them now use
+  the filled glyphs and the round-2 themes. Mockups of the chosen layouts are in `design/knob/mockups-{a,c,d}` and
+  `design/key/mockups-b`. The chosen icons will go to `design/final/` (step 3, stage C).
+- Generators: `design/tools/make_icons.py` (icon candidates), `design/tools/make_layouts.py design filled`
+  (layout templates and states files with the filled glyphs; round 1 ran it with `rounded`), and
+  `design/tools/make_colour_round2.py <svg-tools.mjs>` (colour round 2 and `design/tools/colour-round-2-order.txt`).
+  Edit the SVGs by hand for small changes.
 - Sheets (`$SKILL_DIR` = the Stream Dock skill's folder):
   ```bash
   node $SKILL_DIR/scripts/svg-tools.mjs check design/icons
   node $SKILL_DIR/scripts/svg-tools.mjs sheet --size key --columns 9 --title "Icons round 1" --out specs/001-github-monitor/design/icons-round-1 $(cat design/tools/icons-order.txt)
-  node $SKILL_DIR/scripts/svg-tools.mjs treat design/icons/ci/rounded-ci-pass.svg --treatment all --accent "#34d399" --accent2 "#22d3ee" --out design/colour/ci
-  node $SKILL_DIR/scripts/svg-tools.mjs sheet --size key --columns 7 --title "Colour round 1" --out specs/001-github-monitor/design/colour-round-1 $(cat design/tools/colour-order.txt)
+  python3 design/tools/make_colour_round2.py $SKILL_DIR/scripts/svg-tools.mjs
+  node $SKILL_DIR/scripts/svg-tools.mjs sheet --size key --columns 10 --title "Colour round 2 - filled" --out specs/001-github-monitor/design/colour-round-2 $(cat design/tools/colour-round-2-order.txt)
+  python3 design/tools/make_layouts.py design filled
   node $SKILL_DIR/scripts/svg-tools.mjs mockup design/control-bar-a.svg --states design/states-repo-a.json --out design/knob/mockups-a
-  node $SKILL_DIR/scripts/svg-tools.mjs sheet --size knob --columns 3 --title "Bar A - repo status" --out specs/001-github-monitor/design/control-bar-round-1-a design/knob/mockups-a
-  node $SKILL_DIR/scripts/svg-tools.mjs mockup design/key-a.svg --states design/states-key.json --out design/key/mockups-a
-  node $SKILL_DIR/scripts/svg-tools.mjs sheet --size key --columns 3 --title "Keys A" --out specs/001-github-monitor/design/key-faces-round-1-a design/key/mockups-a
+  node $SKILL_DIR/scripts/svg-tools.mjs sheet --size knob --columns 4 --title "Bar A round 2" --out specs/001-github-monitor/design/control-bar-round-2-a design/knob/mockups-a
+  node $SKILL_DIR/scripts/svg-tools.mjs mockup design/key-b.svg --states design/states-key.json --out design/key/mockups-b
+  node $SKILL_DIR/scripts/svg-tools.mjs sheet --size key --columns 4 --title "Keys B round 2" --out specs/001-github-monitor/design/key-faces-round-2-b design/key/mockups-b
   ```
-  (likewise B, C and D with their states files). The treat calls for every subject and its accents are in the
-  colour table above.
+  (likewise C with `states-prs.json` and D with `states-heatmap.json`). Round 1's colour sheet used `treat` with
+  the accents in its table and `design/tools/colour-order.txt`.
 - PNGs without the resvg renderer: copy the sheet folder to a Windows folder and run headless Chrome on
   `sheet.svg` at the sheet's exact size, for example
   `chrome.exe --headless=new --disable-gpu --hide-scrollbars --user-data-dir=<profile> --window-size=<width>,<height> --screenshot=<folder>\sheet.png file:///<folder>/sheet.svg`.

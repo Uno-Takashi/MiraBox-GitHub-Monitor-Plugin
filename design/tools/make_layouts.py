@@ -1,7 +1,7 @@
 """Write control-bar (176x112) and key-face (144x144) layout templates plus their states files.
 
-Usage: python3 make_layouts.py <repo>/design
-Reads the provisional glyphs from design/icons/<subject>/rounded-<key>.svg. The templates use svg-tools.mjs mockup
+Usage: python3 make_layouts.py <repo>/design [family]   (family: rounded in round 1, filled from round 2)
+Reads the glyphs from design/icons/<subject>/<family>-<key>.svg. The templates use svg-tools.mjs mockup
 placeholders: {{key}}, {{#flag}}..{{/flag}}, {{^flag}}..{{/flag}}.
 """
 
@@ -12,17 +12,20 @@ import sys
 from pathlib import Path
 
 DESIGN = Path(sys.argv[1])
+FAMILY = sys.argv[2] if len(sys.argv) > 2 else "rounded"
 FONT = "Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif"
 
 
 def glyph(key: str) -> str:
     subject = key.partition("-")[0]
-    text = (DESIGN / "icons" / subject / f"rounded-{key}.svg").read_text()
+    text = (DESIGN / "icons" / subject / f"{FAMILY}-{key}.svg").read_text()
     inner = re.search(r"<svg[^>]*>([\s\S]*)</svg>", text).group(1).strip()
     return inner
 
 
-# A small key glyph (token / set-up), drawn like the rounded family.
+# A small key glyph (token / set-up), drawn like the rounded family, or solid for the filled family.
+KEY_GLYPH_FILLED = """<path fill="currentColor" fill-rule="evenodd" d="M24 72 A24 24 0 1 0 72 72 A24 24 0 1 0 24 72 Z M38 72 A10 10 0 1 0 58 72 A10 10 0 1 0 38 72 Z"/>
+<path fill="currentColor" d="M66 64 H124 V80 H114 V96 H100 V80 H92 V90 H80 V80 H66 Z"/>"""
 KEY_GLYPH = """<g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="48" cy="72" r="22"/>
   <path d="M70 72 H122 M106 72 V92 M90 72 V86"/>
@@ -39,28 +42,31 @@ GLYPHS = {
     "g_alert": glyph("alerts"),
     "g_tag": glyph("releases"),
     "g_pulse": glyph("plugin"),
-    "g_key": KEY_GLYPH,
+    "g_key": KEY_GLYPH_FILLED if FAMILY == "filled" else KEY_GLYPH,
 }
 
 
 def glyph_blocks(x, y, scale, colour):
     body = "".join(f"{{{{#{flag}}}}}{markup}{{{{/{flag}}}}}" for flag, markup in GLYPHS.items())
-    return f'<g color="{colour}" transform="translate({x} {y}) scale({scale})">{body}</g>'
+    return f'<g color="{colour}" filter="{{{{glow}}}}" transform="translate({x} {y}) scale({scale})">{body}</g>'
 
 
 STALE_COLOUR = "{{#stale}}{{faded}}{{/stale}}{{^stale}}{{tone}}{{/stale}}"
 NOTE_COLOUR = "{{#stale}}{{tone}}{{/stale}}{{^stale}}{{dim}}{{/stale}}"
 
 
-def text(x, y, size, fill, content, anchor="start", weight=None):
+def text(x, y, size, fill, content, anchor="start", weight=None, glow=False):
     w = f' font-weight="{weight}"' if weight else ""
     a = f' text-anchor="{anchor}"' if anchor != "start" else ""
-    return f'<text x="{x}" y="{y}"{a} font-family="{FONT}" font-size="{size}"{w} fill="{fill}">{content}</text>'
+    g = ' filter="{{glow}}"' if glow else ""
+    return f'<text x="{x}" y="{y}"{a} font-family="{FONT}" font-size="{size}"{w} fill="{fill}"{g}>{content}</text>'
 
 
 def svg(w, h, parts, comment):
     body = "\n  ".join(parts)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">\n  <!-- {comment} -->\n  {body}\n</svg>\n'
+    defs = ('<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" '
+            'result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">\n  <!-- {comment} -->\n  {defs}\n  {body}\n</svg>\n'
 
 
 EXPIRY = "{{#expiring}}<circle cx=\"168\" cy=\"8\" r=\"3.5\" fill=\"{{warn}}\"/>{{/expiring}}"
@@ -72,7 +78,7 @@ cb_a = svg(176, 112, [
     text(164, 24, 13, "{{dim}}", "{{pos}}", "end"),
     EXPIRY,
     glyph_blocks(10, 34, 0.32, STALE_COLOUR),
-    text(64, 62, 24, "{{valueColor}}", "{{value}}"),
+    text(64, 62, 24, "{{valueColor}}", "{{value}}", glow=True),
     text(64, 80, 12, NOTE_COLOUR, "{{note}}"),
     text(12, 102, 13, "{{fg}}", "PR {{prs}}"),
     text(54, 102, 13, "{{fg}}", "IS {{issues}}"),
@@ -105,7 +111,7 @@ cb_c = svg(176, 112, [
     EXPIRY,
     text(12, 45, 13, "{{dim}}", "{{line2}}"),
     glyph_blocks(10, 53, 0.21, STALE_COLOUR),
-    text(48, 69, 15, "{{valueColor}}", "{{checks}}"),
+    text(48, 69, 15, "{{valueColor}}", "{{checks}}", glow=True),
     text(48, 87, 13, NOTE_COLOUR, "{{review}}"),
     "{{#draft}}<rect x=\"82\" y=\"11\" width=\"42\" height=\"18\" rx=\"4\" fill=\"none\" stroke=\"{{dim}}\" stroke-width=\"1.5\"/>"
     + text(103, 24, 12, "{{dim}}", "DRAFT", "middle") + "{{/draft}}",
@@ -129,7 +135,7 @@ cb_d = svg(176, 112, [
     text(12, 22, 15, "{{fg}}", "{{streak}}"),
     text(164, 22, 13, "{{tone}}", "{{today}}", "end"),
     EXPIRY,
-    "{{#grid}}<g opacity=\"{{gridOpacity}}\">" + "".join(cells) + "</g>{{/grid}}",
+    "{{#grid}}<g opacity=\"{{gridOpacity}}\" filter=\"{{glow}}\">" + "".join(cells) + "</g>{{/grid}}",
     "{{^grid}}" + text(12, 70, 24, "{{valueColor}}", "{{value}}") + text(12, 90, 12, "{{tone}}", "{{note}}") + "{{/grid}}",
 ], "Control-bar layout D (contribution heatmap): streak and today on top, 16 weeks x 7 days below; turning scrolls weeks.")
 
@@ -145,7 +151,7 @@ key_b = svg(144, 144, [
     '<rect width="144" height="144" fill="{{bg}}"/>',
     glyph_blocks(10, 10, 0.24, STALE_COLOUR),
     text(134, 32, 13, NOTE_COLOUR, "{{tag}}", "end"),
-    text(72, 92, 40, "{{valueColor}}", "{{big}}", "middle"),
+    text(72, 92, 40, "{{valueColor}}", "{{big}}", "middle", glow=True),
     text(72, 126, 13, "{{dim}}", "{{caption}}", "middle"),
     "{{#expiring}}<circle cx=\"134\" cy=\"10\" r=\"4\" fill=\"{{warn}}\"/>{{/expiring}}",
 ], "Key layout B (value first): a small symbol top left, a short state or problem top right, the value in large type, a caption.")
@@ -170,20 +176,30 @@ THEMES = {
     "mono": {
         "bg": "#000000", "fg": "#ffffff", "dim": "#8c8c8c", "track": "#3c3c3c", "value": "#ffffff", "accent": "#ffffff",
         "pass": "#ffffff", "fail": "#ffffff", "running": "#ffffff", "count": "#ffffff", "warn": "#ffffff",
-        "offline": "#6e6e6e", "faded": "#5a5a5a", "alertColor": "#ffffff",
+        "offline": "#6e6e6e", "faded": "#5a5a5a", "alertColor": "#ffffff", "glow": "none",
+        "vpass": "#ffffff", "vfail": "#ffffff", "vrunning": "#ffffff", "vwarn": "#ffffff",
         **{f"heat{i}": c for i, c in enumerate(GREYS)},
     },
     "status": {
         "bg": "#000000", "fg": "#ffffff", "dim": "#8c8c8c", "track": "#3c3c3c", "value": "#ffffff", "accent": "#60a5fa",
         "pass": "#34d399", "fail": "#ef4444", "running": "#f5a623", "count": "#60a5fa", "warn": "#f5a623",
-        "offline": "#6e6e6e", "faded": "#5a5a5a", "alertColor": "#f97316",
+        "offline": "#6e6e6e", "faded": "#5a5a5a", "alertColor": "#f97316", "glow": "none",
+        "vpass": "#ffffff", "vfail": "#ffffff", "vrunning": "#ffffff", "vwarn": "#ffffff",
         **{f"heat{i}": c for i, c in enumerate(["#1a2420", "#0f4d2e", "#15803d", "#22c55e", "#86efac"])},
     },
-    "blue": {
-        "bg": "#000000", "fg": "#ffffff", "dim": "#8c9bb5", "track": "#1e2a44", "value": "#93c5fd", "accent": "#60a5fa",
-        "pass": "#60a5fa", "fail": "#f87171", "running": "#a5b4fc", "count": "#60a5fa", "warn": "#fbbf24",
-        "offline": "#6e7685", "faded": "#4b5262", "alertColor": "#93c5fd",
-        **{f"heat{i}": c for i, c in enumerate(["#161c2a", "#1e3a8a", "#2563eb", "#60a5fa", "#bfdbfe"])},
+    "neon-cm": {
+        "bg": "#000000", "fg": "#ffffff", "dim": "#8a93a6", "track": "#12303a", "value": "#00f0ff", "accent": "#ff2bd6",
+        "pass": "#39ff88", "fail": "#ff2b5e", "running": "#ffd60a", "count": "#ff2bd6", "warn": "#ffd60a",
+        "offline": "#6e6e6e", "faded": "#4a4f5a", "alertColor": "#ff2bd6", "glow": "url(#glow)",
+        "vpass": "#39ff88", "vfail": "#ff2b5e", "vrunning": "#ffd60a", "vwarn": "#ffd60a",
+        **{f"heat{i}": c for i, c in enumerate(["#0d1418", "#06465a", "#0098b8", "#00f0ff", "#ff2bd6"])},
+    },
+    "neon-lv": {
+        "bg": "#000000", "fg": "#ffffff", "dim": "#9a8fb0", "track": "#2a1844", "value": "#c6ff00", "accent": "#b026ff",
+        "pass": "#c6ff00", "fail": "#ff2b5e", "running": "#ffd60a", "count": "#c77dff", "warn": "#ffd60a",
+        "offline": "#6e6e6e", "faded": "#4f4a5a", "alertColor": "#c77dff", "glow": "url(#glow)",
+        "vpass": "#c6ff00", "vfail": "#ff2b5e", "vrunning": "#ffd60a", "vwarn": "#ffd60a",
+        **{f"heat{i}": c for i, c in enumerate(["#130e1c", "#3b1a66", "#7e22ce", "#b026ff", "#c6ff00"])},
     },
 }
 DESC = ("States and themes for svg-tools.mjs mockup. Sample values are invented (no real account data). Theme keys are "
@@ -192,6 +208,11 @@ DESC = ("States and themes for svg-tools.mjs mockup. Sample values are invented 
 
 
 def write_states(name, states):
+    # The value follows the state's colour in themes that set v<tone> to a colour (fluorescent themes); mono and
+    # status keep it white.
+    for state in states:
+        if "valueTone" not in state and state.get("tone") in ("pass", "fail", "running", "warn"):
+            state["valueTone"] = "v" + state["tone"]
     (DESIGN / name).write_text(json.dumps({"description": DESC, "themes": THEMES, "states": states}, indent=2) + "\n")
 
 
@@ -288,7 +309,6 @@ key_states = [
     {"name": "ci-running", "tone": "running", "flags": {"g_run": True}, "values": {"value": "running", "big": "RUN", "tag": "", "caption": "my-plugin"}},
     {"name": "ci-none", "tone": "faded", "valueTone": "faded", "flags": {"g_none": True}, "values": {"value": "no CI", "big": "--", "tag": "", "caption": "notes"}},
     {"name": "prs", "tone": "count", "flags": {"g_prs": True}, "values": {"value": "7", "big": "7", "tag": "", "caption": "to review"}},
-    {"name": "notifications", "tone": "count", "flags": {"g_bell": True}, "values": {"value": "999+", "big": "999+", "tag": "", "caption": "unread"}},
     {"name": "contributions", "tone": "pass", "flags": {"g_contrib": True}, "values": {"value": "12 days", "big": "12d", "tag": "", "caption": "today 3"}},
     {"name": "alerts-hidden", "tone": "warn", "flags": {"g_alert": True}, "values": {"value": "high", "big": "HIGH", "tag": "", "caption": "alerts"}},
     {"name": "releases", "tone": "count", "flags": {"g_tag": True}, "values": {"value": "1.2k", "big": "1.2k", "tag": "", "caption": "downloads"}},

@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
-  <rect width="176" height="112" fill="#000000"/>
-  <text x="12" y="22" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">streak --</text>
-  <text x="164" y="22" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#4b5262">today --</text>
-  
-  
-  <text x="12" y="70" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="24" fill="#4b5262">--</text><text x="12" y="90" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#4b5262"></text>
-</svg>

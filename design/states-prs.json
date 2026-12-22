@@ -16,6 +16,11 @@
       "offline": "#6e6e6e",
       "faded": "#5a5a5a",
       "alertColor": "#ffffff",
+      "glow": "none",
+      "vpass": "#ffffff",
+      "vfail": "#ffffff",
+      "vrunning": "#ffffff",
+      "vwarn": "#ffffff",
       "heat0": "#1c1c1c",
       "heat1": "#4a4a4a",
       "heat2": "#7c7c7c",
@@ -37,32 +42,68 @@
       "offline": "#6e6e6e",
       "faded": "#5a5a5a",
       "alertColor": "#f97316",
+      "glow": "none",
+      "vpass": "#ffffff",
+      "vfail": "#ffffff",
+      "vrunning": "#ffffff",
+      "vwarn": "#ffffff",
       "heat0": "#1a2420",
       "heat1": "#0f4d2e",
       "heat2": "#15803d",
       "heat3": "#22c55e",
       "heat4": "#86efac"
     },
-    "blue": {
+    "neon-cm": {
       "bg": "#000000",
       "fg": "#ffffff",
-      "dim": "#8c9bb5",
-      "track": "#1e2a44",
-      "value": "#93c5fd",
-      "accent": "#60a5fa",
-      "pass": "#60a5fa",
-      "fail": "#f87171",
-      "running": "#a5b4fc",
-      "count": "#60a5fa",
-      "warn": "#fbbf24",
-      "offline": "#6e7685",
-      "faded": "#4b5262",
-      "alertColor": "#93c5fd",
-      "heat0": "#161c2a",
-      "heat1": "#1e3a8a",
-      "heat2": "#2563eb",
-      "heat3": "#60a5fa",
-      "heat4": "#bfdbfe"
+      "dim": "#8a93a6",
+      "track": "#12303a",
+      "value": "#00f0ff",
+      "accent": "#ff2bd6",
+      "pass": "#39ff88",
+      "fail": "#ff2b5e",
+      "running": "#ffd60a",
+      "count": "#ff2bd6",
+      "warn": "#ffd60a",
+      "offline": "#6e6e6e",
+      "faded": "#4a4f5a",
+      "alertColor": "#ff2bd6",
+      "glow": "url(#glow)",
+      "vpass": "#39ff88",
+      "vfail": "#ff2b5e",
+      "vrunning": "#ffd60a",
+      "vwarn": "#ffd60a",
+      "heat0": "#0d1418",
+      "heat1": "#06465a",
+      "heat2": "#0098b8",
+      "heat3": "#00f0ff",
+      "heat4": "#ff2bd6"
+    },
+    "neon-lv": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#9a8fb0",
+      "track": "#2a1844",
+      "value": "#c6ff00",
+      "accent": "#b026ff",
+      "pass": "#c6ff00",
+      "fail": "#ff2b5e",
+      "running": "#ffd60a",
+      "count": "#c77dff",
+      "warn": "#ffd60a",
+      "offline": "#6e6e6e",
+      "faded": "#4f4a5a",
+      "alertColor": "#c77dff",
+      "glow": "url(#glow)",
+      "vpass": "#c6ff00",
+      "vfail": "#ff2b5e",
+      "vrunning": "#ffd60a",
+      "vwarn": "#ffd60a",
+      "heat0": "#130e1c",
+      "heat1": "#3b1a66",
+      "heat2": "#7e22ce",
+      "heat3": "#b026ff",
+      "heat4": "#c6ff00"
     }
   },
   "states": [
@@ -79,7 +120,8 @@
         "checks": "checks passing",
         "review": "review required",
         "thumb": 34
-      }
+      },
+      "valueTone": "vpass"
     },
     {
       "name": "checks-failing",
@@ -94,7 +136,8 @@
         "checks": "checks failing",
         "review": "changes requested",
         "thumb": 56
-      }
+      },
+      "valueTone": "vfail"
     },
     {
       "name": "checks-running",
@@ -110,7 +153,8 @@
         "checks": "checks running",
         "review": "no review yet",
         "thumb": 78
-      }
+      },
+      "valueTone": "vrunning"
     },
     {
       "name": "approved",
@@ -125,7 +169,8 @@
         "checks": "checks passing",
         "review": "approved",
         "thumb": 12
-      }
+      },
+      "valueTone": "vpass"
     },
     {
       "name": "titles-on",
@@ -140,7 +185,8 @@
         "checks": "checks passing",
         "review": "review required",
         "thumb": 34
-      }
+      },
+      "valueTone": "vpass"
     },
     {
       "name": "private-hidden",
@@ -156,7 +202,8 @@
         "checks": "checks running",
         "review": "review required",
         "thumb": 100
-      }
+      },
+      "valueTone": "vrunning"
     },
     {
       "name": "empty",

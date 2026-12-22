@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="144" height="144" fill="#000000"/>
+  <g color="#ffffff" filter="none" transform="translate(10 10) scale(0.24)"><path class="accent" fill="currentColor" fill-rule="evenodd" d="M72 16 L118 31 V68 C118 97 99 116 72 128 C45 116 26 97 26 68 V31 Z M65 44 L79 44 L77 82 L67 82 Z M64 99 A8 8 0 1 0 80 99 A8 8 0 1 0 64 99 Z"/></g>
+  <text x="134" y="32" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c"></text>
+  <text x="72" y="92" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="40" fill="#ffffff" filter="none">HIGH</text>
+  <text x="72" y="126" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">alerts</text>
+  
+</svg>

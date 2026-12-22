@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
-  <rect width="144" height="144" fill="#000000"/>
-  <g color="#4b5262" transform="translate(38 12) scale(0.47)"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"><circle cx="72" cy="72" r="50" stroke-dasharray="2 18"/><path d="M54 72 H90"/></g></g>
-  <text x="72" y="108" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="22" fill="#4b5262">no CI</text>
-  <text x="72" y="130" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c9bb5">notes</text>
-  
-</svg>
