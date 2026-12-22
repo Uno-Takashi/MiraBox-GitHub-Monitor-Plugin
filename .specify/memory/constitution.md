@@ -40,8 +40,8 @@ to change code, issues, runs or notification state.
 ### III. Private by default on camera
 
 - The device is visible when the user streams or shares a screen. By default the plugin MUST NOT draw the
-  names of private repositories, pull request or issue titles, notification titles, alert details or the
-  login of the account; it shows counts, states and the names of public repositories or aliases the user
+  names of private repositories, pull request or issue titles, notification titles, alert counts or
+  details or the login of the account; it shows counts, states and the names of public repositories or aliases the user
   typed. Each of these is shown only after the user turns on its setting.
 - Logs hold status codes, counts, durations and path patterns only: no titles, repository names of private
   repositories, advisory details or tokens.
