@@ -1,0 +1,266 @@
+# Research: GitHub Monitor
+
+Phase 0 of the plan. This part is the feasibility check (step 2 of the Stream Dock skill), written before
+`speckit-plan`; the plan adds its own decisions under "Plan decisions". Checked on 2026-12-22. Figures about the
+user's account are rounded on purpose (constitution, principle III).
+
+## Feasibility verdict
+
+- **Decision**: **Go with limits** (proposed, **not yet approved by the user**).
+- **Rationale**: every planned read is available through GitHub's official, documented REST API (version
+  2022-11-28) and GraphQL API, reachable over plain HTTPS from Windows and macOS with no elevation, driver or
+  other app; the platform status comes from GitHub's public status page API without authentication. No
+  undocumented source is needed. All endpoints in the plan were probed read-only with a classic token.
+- **Alternatives considered**: reusing the GitHub CLI's login token (works, but carries write scopes and is
+  another app's credential: opt-in at most); an OAuth App with device flow (private repositories need the
+  read/write `repo` scope: rejected); a GitHub App with device flow (the best fit for a public release, but the
+  author has to register and maintain the app: a later feature); webhooks (need a server GitHub can reach:
+  out of scope).
+- Not possible / limits:
+  - a fine-grained token cannot call the Checks API: CI state comes from the Actions workflow-runs API instead
+    (whether GraphQL `statusCheckRollup` works with a fine-grained token is unverified);
+  - notifications accept only a classic token (`notifications` scope): fine-grained and GitHub App user tokens
+    are refused, so the notifications key needs a second token or is left out (decision 1 below);
+  - a fine-grained token covers one resource owner: each organization needs its own token, possibly approved by
+    that organization, or the GitHub App route (decision 2);
+  - no real-time push without a server; no write actions by policy (constitution, principle I).
+
+## Summary
+
+- Interface: GitHub REST API 2022-11-28 and GraphQL API (official); githubstatus.com Statuspage API v2
+  (official, public). Links under "Sources".
+- Authentication: a fine-grained personal access token, read-only, resource owner = the user, all owned
+  repositories (or selected ones); optionally a classic token with only the `notifications` scope for the
+  notifications key. Stored in Windows Credential Manager / macOS Keychain; never in Stream Dock settings, the
+  repository or the log.
+- Limits: 5,000 REST requests and 5,000 GraphQL points per hour per user, **shared with every other tool acting
+  for the user** (gh, agents); a `304 Not Modified` answer to a conditional request is free (probed). Polled
+  only; realistic latency 10-60 s for CI, at least 60 s for notifications.
+- Operating systems: Windows 11 (every request probed from this machine; the plugin is not built yet); macOS
+  expected (plain HTTPS, Keychain), built and tested by CI only.
+- Stream Dock: N4 Pro E: keys 144x144, knob segment 176x112, Stream Dock 3.10.206 (verified by the skill's
+  plugins); `touchTap`, `openUrl`, `systemDidWakeUp` and global settings are upstream-only.
+- Spec Kit: 1.5.1 via `specify init` (integration `claude`, scripts `sh`).
+
+## Technical findings
+
+### Interface: official REST and GraphQL APIs
+
+- **Decision**: use the REST API for workflow runs, releases, alerts, notifications and the rate limit; GraphQL for
+  counts across many repositories (search counts, repository lists, contribution calendar).
+- **Rationale**: both are documented and supported; GraphQL costs 1 point per query for counts that would take
+  dozens of REST calls; REST supports conditional requests (free 304s), GraphQL does not.
+- **Alternatives considered**: REST only (many more requests for the overview); GraphQL only (no conditional
+  requests, no notifications); the events API (documented as not real-time, 30 s to 6 h latency).
+
+### CI state from the Actions workflow-runs API
+
+- **Decision**: read `GET /repos/{owner}/{repo}/actions/runs?branch=<default>&exclude_pull_requests=true&per_page=20`
+  with `If-None-Match`; group runs by the newest `head_sha`; the worst conclusion wins; `skipped` and `neutral`
+  are ignored.
+- **Rationale**: works with a fine-grained token (Actions: read); the newest run of a probed repository was a
+  skipped helper workflow, so the newest run alone is misleading; the legacy combined status said `pending` with
+  0 statuses on a repository that only uses Actions.
+- **Alternatives considered**: the Checks API (not available to fine-grained tokens); the combined status API
+  (misleading for Actions-only repositories); GraphQL `statusCheckRollup` (1 point for 50 repositories with a
+  classic token; unverified with a fine-grained token, kept as an optimisation to test once the token exists).
+
+### Authentication and storage
+
+- **Decision**: v1 uses a fine-grained, read-only personal access token typed once into the property inspector,
+  verified with `GET /user`, stored with `keyring` (Windows Credential Manager, macOS Keychain); settings keep only
+  `{"tokenConfigured": true}`. Lookup order: a test/development environment variable (a plugin-specific name, not
+  `GITHUB_TOKEN`), the credential store, then `credentials.env` beside the executable with a warning. Warn 14 days
+  before the expiry GitHub reports in `github-authentication-token-expiration`.
+- **Rationale**: no app registration; truly read-only; identical on Windows and macOS; Stream Dock stores action
+  settings as plain text under `%APPDATA%\HotSpot\StreamDock\profiles`, so a token there would leak.
+- **Alternatives considered**: see "Authentication options".
+
+### Polling with conditional requests, no webhooks
+
+- **Decision**: poll serially with ETags / `If-Modified-Since`, obey `retry-after`, `x-ratelimit-reset` and
+  `X-Poll-Interval`, slow down below 20 % of a budget, stop polling hidden controls, refresh at once after
+  `systemDidWakeUp` (upstream) or a detected clock jump.
+- **Rationale**: 304s are free (probed: `X-Ratelimit-Used` unchanged over five 304s); the typical total stays well
+  under 10 % of each budget (see "Polling plan").
+- **Alternatives considered**: webhooks (need a URL GitHub can reach; possible later through a relay the user
+  runs, for example behind an existing tunnel: out of scope for v1).
+
+### Notifications count from the Link header
+
+- **Decision**: `GET /notifications?per_page=1` with `If-Modified-Since`; the page number of `Link: rel="last"` is
+  the unread count; draw "999+" above 999; never call a write endpoint.
+- **Rationale**: one request for any count; the probed account has thousands of unread notifications, most of them
+  CI activity.
+- **Alternatives considered**: paging through every notification (wasteful); GraphQL (no notifications API).
+
+### Platform status from githubstatus.com
+
+- **Decision**: `GET https://www.githubstatus.com/api/v2/status.json` (and `components.json` when not
+  operational) without any token.
+- **Rationale**: public, official, not counted against the GitHub API budget, `max-age=10`.
+- **Alternatives considered**: none needed.
+
+## Sources
+
+| Source | Official or undocumented | What it covers | Checked |
+|---|---|---|---|
+| [GitHub REST API](https://docs.github.com/en/rest) | official | workflow runs, pulls, issues, releases, Dependabot / code / secret scanning alerts, notifications, events, traffic, rate limit | 2026-12-22 |
+| [GitHub GraphQL API](https://docs.github.com/en/graphql) | official | repositories with counts, search, `contributionsCollection` | 2026-12-22 |
+| [githubstatus.com API](https://www.githubstatus.com/api) | official (GitHub's public Statuspage) | `/api/v2/status.json`, `/api/v2/components.json` | 2026-12-22 |
+| [Managing personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) | official | fine-grained vs classic tokens, expiry, one resource owner, 50 fine-grained tokens per user | 2026-12-22 |
+| [Permissions required for fine-grained PATs](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens) | official | read permissions per endpoint; no Checks, user Projects or Packages | 2026-12-22 |
+| [Notifications REST API](https://docs.github.com/en/rest/activity/notifications) | official | classic tokens only (`notifications` or `repo`); the write endpoints to avoid | 2026-12-22 |
+| [Generating a user access token for a GitHub App](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app) | official | device flow, intervals, code lifetime | 2026-12-22 |
+| [Refreshing user access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/refreshing-user-access-tokens) | official | 8 h tokens, 6-month refresh tokens | 2026-12-22 |
+| [Authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) | official | OAuth device flow, classic scopes | 2026-12-22 |
+| [REST rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) | official | primary and secondary limits, back-off headers | 2026-12-22 |
+| [GraphQL rate and query limits](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api) | official | points, timeouts over 10 s | 2026-12-22 |
+| [REST best practices](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api) | official | conditional requests, serial requests | 2026-12-22 |
+| [About webhooks](https://docs.github.com/en/webhooks/about-webhooks) | official | webhooks need a reachable URL; no personal-account webhooks | 2026-12-22 |
+| [Events REST API](https://docs.github.com/en/rest/activity/events) | official | not real-time (30 s to 6 h) | 2026-12-22 |
+| [keyring on PyPI](https://pypi.org/project/keyring/) | official (third-party library, MIT, 25.7.0) | Windows Credential Manager and macOS Keychain backends | 2026-12-22 |
+| The skill's `hardware-notes.md` and `protocol.md` | verified on a device / upstream as marked there | key and knob sizes, events, `openUrl` (upstream) | 2026-12-22 |
+
+## Findings
+
+| Question | Answer | Source | Checked |
+|---|---|---|---|
+| Interface exists and is documented | Yes: every read needed is a REST `GET` or a GraphQL query. | REST and GraphQL docs | 2026-12-22 |
+| Authentication: fine-grained PAT | Read-only permissions per area: Metadata, Actions, Commit statuses, Contents, Issues, Pull requests, Dependabot alerts (optional: Administration for traffic, Code / Secret scanning alerts; account permission Events). Expiry 1-366 days or none (unless an organization forbids it). One resource owner per token. No Checks API, user-owned Projects or Packages. The response header `github-authentication-token-expiration` gives the expiry. | PAT docs, permissions page | 2026-12-22 |
+| Authentication: notifications | "These endpoints only support authentication using a personal access token (classic)"; scopes `notifications` or `repo`. The `notifications` scope cannot read code but can mark threads read and unsubscribe, so the plugin must never call `PUT /notifications`, `PATCH /notifications/threads/*`, `DELETE /notifications/threads/*` or `PUT /repos/*/*/notifications`. | Notifications docs | 2026-12-22 |
+| Authentication: OAuth device flow | Works for a desktop app without a client secret (OAuth App or GitHub App with "Enable Device Flow"). Code valid 15 min; poll every `interval` (5 s, +5 s on `slow_down`); 50 code submissions per hour per app. GitHub App user tokens: 8 h, refresh token 6 months, refresh without a client secret for device-flow tokens; permissions = the app's read-only permissions intersected with the user's, only where the app is installed; GitHub Apps have a Checks permission. GitHub's documentation says apps registered from 2027-01-05 support only expiring user tokens. | GitHub App and OAuth docs | 2026-12-22 |
+| Authentication: reuse the GitHub CLI's token | Possible (`gh auth token`), but the CLI's OAuth token carries write scopes (`repo`, `workflow`, ...) and is another app's credential (reading it needs the user's explicit consent). At most an opt-in "use my gh login" switch. | `gh auth status` (scopes only) | 2026-12-22 |
+| Elevation | None: plain HTTPS to `api.github.com`; no administrator rights, driver or other app. | - | 2026-12-22 |
+| Rate limits, push or poll, latency | REST 5,000/h per user, shared by all tokens and apps acting for the user; GraphQL 5,000 points/h (at least 1 per query); secondary: 100 concurrent requests, 900 REST points/min, 2,000 GraphQL points/min, 60 s GraphQL CPU per minute; GraphQL requests over 10 s are cut with 502/504 and cost extra. Conditional requests: a 304 with an `Authorization` header does not count; responses carry `Cache-Control: private, max-age=60`. Notifications and events return `X-Poll-Interval` (60 s observed). Webhooks need a reachable URL. | rate-limit, best-practice, webhook and events docs; probes | 2026-12-22 |
+| Reach on Windows | HTTPS works; `keyring` uses Windows Credential Manager. Opening a page: `openUrl` (upstream) or `webbrowser.open`. | keyring | 2026-12-22 |
+| Reach on macOS | Same HTTPS calls; `keyring` uses the Keychain. An unsigned PyInstaller binary may get the Keychain "allow access" prompt again after each update (the code identity changes). Python's bundled OpenSSL may not see the system roots: ship `certifi` or `truststore`. Not tested on a Mac. | keyring | 2026-12-22 |
+| Stream Dock controls on the user's device | Keys 144x144 (symbol + number), knob segment 176x112 (repository browser, PR queue, contribution heatmap); knob press `dialUp`, turn `dialRotate` (verified); touch above the knob `touchTap`, `openUrl`, `systemDidWakeUp` and global settings are upstream-only. | skill's hardware-notes.md, protocol.md | 2026-12-22 |
+| Exclusive access | None. One plugin process; identical queries from several controls share one poller and one cache. Other tools of the user consume the same hourly budget: read `x-ratelimit-remaining` and slow down below 20 %. | rate-limit docs | 2026-12-22 |
+| Write risks | Read-only by design: only `GET` (REST) and GraphQL queries (the client refuses `mutation`). The tokens are read-only (fine-grained) or limited to notification state (classic `notifications`), so a bug cannot change code, issues or runs. | - | 2026-12-22 |
+
+## Authentication options
+
+| Option | What the user does | Pros | Cons | Verdict |
+|---|---|---|---|---|
+| A. Fine-grained PAT (read-only) | Settings > Developer settings > Fine-grained tokens > Generate: owner = own account; repository access = all (or selected); repository permissions read-only: Metadata, Actions, Commit statuses, Contents, Issues, Pull requests, Dependabot alerts (optional: Code scanning alerts, Secret scanning alerts); expiry up to 366 days. Paste into the property inspector. | No app registration; truly read-only; per-repository choice; the same on Windows and macOS. | One owner per token (organizations need their own, possibly approved by the organization); no Checks API; no notifications; manual renewal. | **Recommended for v1** |
+| B. Classic PAT, `notifications` scope only | Developer settings > Tokens (classic) > Generate, tick only `notifications`, set an expiry. | The only way to read notifications for a personal setup. | Can mark notifications read (the plugin never does); classic tokens unused for a year are removed by GitHub. | **Optional second token**, only for the notifications key (decision 1) |
+| C. Device flow with a GitHub App | The author registers a GitHub App (webhook off, "Enable Device Flow", read-only permissions incl. Checks, installable by any account); the user installs it and enters an 8-character code at github.com/login/device. The client ID is embedded (not secret). | Best for a public release: no token copying, Checks permission, 8 h tokens with refresh, works for organizations that install it. | The author registers and maintains the app; still no notifications; the refresh token must be stored and rotated; organization owners approve installs; needs the two device-flow `POST`s (a constitution amendment). | **Later, for a public release** (decision 4) |
+| D. OAuth App device flow | Register an OAuth App with device flow. | Simple. | Private repositories need the classic `repo` scope: full read/write. | Not recommended |
+| E. Reuse `gh auth token` | Install and log in to the GitHub CLI; the plugin runs `gh auth token` after explicit consent. | Zero setup where gh exists. | Grants the plugin write scopes; depends on gh being on Stream Dock's PATH; another app's credential. | Opt-in fallback at most |
+
+## Polling plan (default intervals)
+
+| Data | Request | Interval | Cost per poll | Per hour (worst / typical) |
+|---|---|---|---|---|
+| Watched repository CI | REST workflow runs (default branch, 20 per page) + ETag | 30 s idle, 10 s while a run is queued or in progress, 5 min when hidden | 1 request, 0 if 304 | 360 / ~20 |
+| CI overview, all counted repositories | REST per repository with ETag; or GraphQL `statusCheckRollup` in pages of 50 if it works with the token | 5 min | about one request per repository, mostly 304, or 2 points | ~900 / ~30 (REST); 24 points (GraphQL) |
+| Pull requests and review requests | GraphQL `search(type: ISSUE)` counts, one query for all modes | 2 min | 1 point | 30 points |
+| Notifications | REST `GET /notifications?per_page=1` + `If-Modified-Since` | `X-Poll-Interval` (60 s) | 1 request, 0 if 304 | 60 / ~10 |
+| Release downloads | REST latest release (or 100 per page for totals) + ETag | 30 min | 1 request | 2 per repository |
+| Security alerts | GraphQL `vulnerabilityAlerts(states: OPEN){totalCount}` per repository; REST Dependabot alerts for one repository | 30 min | 1-2 points / 1 request per page | 4 |
+| Issues | GraphQL counts (overview query or `is:open is:issue assignee:@me`) | 5 min | 1 point | 12 |
+| Contributions | GraphQL `viewer.contributionsCollection.contributionCalendar` | 15 min | 1 point | 4 |
+| Platform status | `www.githubstatus.com/api/v2/status.json` (no token, ETag) | 2 min | not GitHub's API budget | - |
+| Budget check | `GET /rate_limit` (free) and response headers | with every response | 0 | 0 |
+
+Typical total: well under 10 % of each hourly budget. GraphQL queries must stay well below 10 s: probes took 7.4 s
+for 50 repositories with every field and 9.4 s for 100 (one 502 on the first try), but 2-5 s when split into one
+query per topic: keep pages at 50, one topic per query, and halve the page on 502/504. After any error keep the
+last value on screen and mark it stale. A watched run polled every 10 s with 304s is free, so a CI key turns red
+within about 10-60 s of the run finishing (bounded by the API's 60 s cache).
+
+## Proposed features
+
+Permissions are fine-grained PAT permissions (classic equivalent in brackets). The spec's user stories are in
+brackets in the first column.
+
+| # | Control | What it shows / does | API | Permission | Cost per poll | Feasibility | Privacy |
+|---|---|---|---|---|---|---|---|
+| 1 | Key: CI status (US1) | pass / fail / running / none for the default branch head; press opens the run | REST workflow runs, grouped by newest `head_sha`, worst wins | Actions read [repo for private] | 1, 0 on 304 | **Feasible** | name only if typed or public; alias |
+| 2 | Key: CI overview (US2) | "3 failing / 1 running"; press opens the first failing run | REST per repository with ETag; GraphQL rollup if it works with the token (with a classic token: 50 repositories in 1 point) | Actions read; rollup may need Checks | about one request per repository, mostly 304, or 2 points | **Feasible** (REST); GraphQL path **unverified** for fine-grained | counts only |
+| 3 | Key: PR and issue counts (US3) | count per mode; press opens the matching search | GraphQL `search(... type: ISSUE, first: 0){issueCount}` (all modes in one query) | Pull requests, Issues read | 1 point | **Feasible with limits**: a fine-grained token sees only the owner's and public repositories, so review requests from private organization repositories are missed | count only |
+| 4 | Key: notifications (US9) | unread count, "999+"; press opens the notifications page | REST `/notifications?per_page=1`, `Link rel="last"` | classic `notifications` only | 1, 0 on 304 | **Feasible with limits** (second token) | never titles; never marks read |
+| 5 | Key: release downloads (US8) | downloads of matching assets; press opens the release | REST releases, sum of `assets[].download_count` filtered by pattern (checksum files inflate a plain sum) | Contents read (none for public) | 1, 0 on 304 | **Feasible** | public data for public repositories |
+| 6 | Key: security alerts (US7) | open Dependabot alerts at or above a severity; press opens the security tab | GraphQL `vulnerabilityAlerts`; REST Dependabot alerts (cursor paging); code scanning returns 404 "no analysis found" where not set up | Dependabot alerts read (+ code / secret scanning) [repo or security_events] | 1-2 points | **Feasible**; needs filters: old repositories hold most open alerts | counts hidden by default on camera; never log advisory details |
+| 7 | Key: issues (US3, a mode) | open issues (REST `open_issues_count` includes PRs, so GraphQL `issues(states: OPEN)`) | GraphQL | Issues read | 1 point | **Feasible** | count only |
+| 8 | Knob / key: contributions (US6) | 16-week heatmap + streak; rotate scrolls weeks; press opens the profile | GraphQL `contributionCalendar` (days follow the account's time zone) | none beyond the token for public; private contributions with a fine-grained token **unverified** | 1 point | **Feasible** | counts include private work for the viewer |
+| 9 | Knob: repository browser (US4) | name, CI symbol, PR / issue / alert counts; rotate = next repository; press = Actions; touch = repository | overview data | as 2, 3, 7 | 0 extra | **Feasible** | private names hidden by default |
+| 10 | Knob: PR queue (US5) | "#12 repo", checks, review decision, draft; rotate scrolls; press opens | GraphQL search, 20 nodes with `statusCheckRollup` of the last commit | Pull requests read (+ rollup caveat) | 1 point | **Feasible**; most of the probed account's open PRs are in private repositories, so titles are off by default | titles off by default |
+| 11 | Key: platform status (US10) | indicator and the affected component | Statuspage API | none | not GitHub's budget | **Feasible** | public |
+| 12 | Key: token and budget (US11) | remaining budget, token expiry, "not configured" | `/rate_limit`, response headers | any | 0 | **Feasible** | no token shown |
+| 13 | Key: traffic | clones / views, last 14 days | REST traffic | Administration read | 1 | **Feasible with limits**; out of scope for v1 | owner-only data |
+| 14 | Key: Actions minutes / billing | minutes used this month | billing usage endpoint | Plan read [classic `user`] | 1 | **Not in v1**: 404 for this account with the probe token; unverified | - |
+| 15 | Write actions (re-run, approve, merge, mark read) | - | REST writes | write permissions | - | **Excluded by policy** | - |
+| 16 | Live push (webhooks) | instant updates | webhooks | a public endpoint | - | **Not feasible** without a server | - |
+
+## Probes on the real service or device
+
+All read-only, with the developer's GitHub CLI login in WSL (a classic OAuth token; scopes checked, token never
+printed). Personal account with dozens of owned repositories (about a third private) and membership in several
+organizations. Repository names are given only for public repositories.
+
+| Date | Command or request (read-only) | Device / account | Result |
+|---|---|---|---|
+| 2026-12-22 | `gh api user`, `gh api rate_limit`, `gh auth status` (scopes only) | personal account | OK; core 5,000/h, GraphQL 5,000/h, search 30/min |
+| 2026-12-22 | `GET /repos/{owner}/MiraBox-Pulsar-Mouse-Plugin/actions/runs?per_page=1`, then 5x with `If-None-Match` | public repository | 200 with a weak ETag; five 304s, `X-Ratelimit-Used` unchanged (free); the newest run was a skipped `workflow_run` helper |
+| 2026-12-22 | `GET .../commits/main/check-runs`, `.../check-suites`, `.../status` | public repository | 12 check runs; the legacy combined status said `pending` with 0 statuses (misleading alone) |
+| 2026-12-22 | GraphQL overview of owned repositories (rollup, open PRs, issues, alerts, latest release) | pages of 50 / 100 repositories | 1 point per page; 7.4 s / 9.4 s; one 502 at 100; split queries 2-5 s |
+| 2026-12-22 | `GET /notifications?per_page=50` and `?per_page=1` (headers) | account | `X-Poll-Interval: 60`, `Last-Modified`; the `Link` last page gave a count in the thousands; most of the newest are `ci_activity`; nothing marked read |
+| 2026-12-22 | GraphQL `search` counts (review requested, my PRs, assigned, Dependabot PRs) and the contribution calendar | account | 1 point; calendar days follow the account's time zone (the window ended at the account's local midnight, not UTC) |
+| 2026-12-22 | `GET .../releases?per_page=100`, `.../releases/latest` | 3 public repositories | download counts per asset; checksum and source assets inflate a plain sum |
+| 2026-12-22 | `GET .../dependabot/alerts?state=open`, `.../code-scanning/alerts`, `.../secret-scanning/alerts` | public repositories | cursor paging for Dependabot; code scanning 404 "no analysis found"; secret scanning 200 |
+| 2026-12-22 | `GET .../traffic/views`, `.../traffic/clones` | public repository | 200, 14 days |
+| 2026-12-22 | `GET /users/{user}/settings/billing/usage` | account | 404 (needs the classic `user` scope) |
+| 2026-12-22 | `GET https://www.githubstatus.com/api/v2/status.json`, `components.json` | public | 200, ETag, `max-age=10` |
+| 2026-12-22 | `where gh`, `gh auth status` on the Windows host | Windows 11 | gh installed and logged in (Windows keyring), scopes include `repo` |
+
+No probe used a fine-grained token: none exists for this plugin yet (creating one is the user's action).
+
+## Verified and unverified
+
+- Verified on the real service: every endpoint above with a classic token; 304s are free; GraphQL costs and
+  timings; counting notifications through the `Link` header; the calendar's time zone.
+- Verified only in CI or with fakes: nothing yet (no code).
+- Not verified: the same calls with a **fine-grained** token (especially GraphQL `statusCheckRollup`, GraphQL
+  search and private contributions); the GitHub App device flow (no app registered); `keyring` inside a
+  PyInstaller build on Windows and macOS; macOS TLS roots; `openUrl`, `touchTap` and `systemDidWakeUp` on the
+  device (upstream-only).
+
+## Risks and safety rules
+
+- Read-only: only `GET` and GraphQL queries; refuse `mutation`; never call the notification "mark read / done"
+  endpoints; a test lists the allowed methods and paths (the allow-list goes into `contracts/github.md`).
+- Secrets: the token only in the OS credential store (or the environment for tests); never in settings, logs,
+  images, crash reports or the repository; `.gitignore` covers `credentials.env` and `.env` files.
+- Privacy: the device is visible on camera when the user streams: private repository names, PR titles and alert
+  counts stay hidden unless the user turns them on; logs contain status codes and counts, no titles.
+- Budget: shared with gh and agents of the same user; serial requests; obey `retry-after`, `x-ratelimit-reset` and
+  `X-Poll-Interval`; slow down below 20 %; stop polling hidden controls.
+- GraphQL timeouts: pages of 50, one topic per query, halve on 502/504.
+- Token expiry and revocation: "token" state on the controls (401); warn 14 days before expiry.
+- Branding: no GitHub logo or Octocat in the icons; the README says the plugin is not affiliated with GitHub.
+- macOS: Keychain prompts after updates of an unsigned binary; TLS roots.
+
+## Open questions
+
+Decisions for the user (the first three are the spec's `NEEDS CLARIFICATION` markers):
+
+1. **Tokens**: fine-grained token only (no notifications key), or also a classic token with only the
+   `notifications` scope for the notifications key (it can mark notifications read, which the plugin never does)?
+2. **Organization repositories**: include repositories of the user's organizations (about ten)
+   in v1, with one more fine-grained token per organization (some organizations may need to approve it), or leave
+   them for later (the GitHub App route covers them more easily)?
+3. **Default repository set** for the CI overview, the repository browser and alerts: all owned repositories,
+   only non-archived repositories that have CI, or only a list the user picks?
+4. **Public release later**: register and maintain a GitHub App with device flow (better sign-in, Checks
+   permission, organizations; needs a constitution amendment for its two `POST`s), or stay with tokens?
+5. **Approve the verdict**: Go with limits / Go / Stop.
+
+Technical question to settle once the token exists (no user decision needed): does GraphQL `statusCheckRollup`
+work with a fine-grained token? It decides between the 2-query GraphQL overview and per-repository REST polling.
+
+## Plan decisions
+
+None yet: `speckit-plan` (step 5 of the skill) adds them here as Decision / Rationale / Alternatives considered,
+for example the HTTP client, the credential store library, the polling intervals and the image renderer.
