@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,11 +32,12 @@
 ## Notes
 
 - Validation run 1 (2026-12-22): every item passes except the open questions.
-- Three `[NEEDS CLARIFICATION]` markers remain, for the user to answer (with `/speckit-clarify` or directly):
-  1. Story 9 / FR-004: also support a classic token with only the `notifications` scope, or no notifications key.
-  2. FR-005: include repositories of the user's organizations in v1 (one fine-grained token per organization), or
-     later.
-  3. FR-017: which repositories count by default (all owned, non-archived with CI, or a picked list).
+- Validation run 2 (2026-12-23, after the clarification session): every item passes. The three markers were
+  answered by the user and recorded under "Clarifications / Session 2026-12-23" in the spec:
+  1. Tokens: the fine-grained, read-only token only; the notifications key (story 9) moved out of v1 (FR-004).
+  2. Organization repositories: later; v1 covers the user's own repositories (FR-005, Out of scope).
+  3. Default repositories: every owned, non-archived repository that uses GitHub Actions, with exclusions in the
+     settings (FR-017, story 2 scenario 5).
 - Accepted on purpose: the spec names "personal access token", "fine-grained" and "the operating system's
   credential store". They are user-visible choices and security requirements from the constitution (principle
   II), not implementation details; endpoints, libraries and intervals stay in `plan.md` and `research.md`.

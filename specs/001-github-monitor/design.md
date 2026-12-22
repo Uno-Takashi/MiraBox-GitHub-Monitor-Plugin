@@ -4,13 +4,28 @@
      Stream Dock skill) and the user's picks. Sheets live next to it in design/; plan.md will link this file; the
      state names here become the states of data-model.md. -->
 
-Status: **round 1 prepared, nothing chosen yet.** Every candidate below waits for the user's pick. No GitHub logo,
+Status: **round 1 decided on 2026-12-23** (table below); colour round 2 for the chosen family is prepared and
+waits for the user's pick. No GitHub logo,
 Octocat or GitHub mark is used anywhere; the symbols are generic (check, cross, bell, tag, shield, branch arrows,
 a heartbeat line with a commit node, a grid of squares). All sample values are invented.
 
 The PNGs were rendered from each sheet's `sheet.svg` with headless Chrome on Windows (the optional resvg renderer
 of `svg-tools.mjs` is not installed); text in the mockups uses the system font (Segoe UI), while the device
 pictures will be drawn by the plugin's renderer, so letter shapes and widths will differ slightly.
+
+## Decisions
+
+| Date | Decision | Chosen | From |
+|---|---|---|---|
+| 2026-12-23 | Icon family | **filled** (S-AA of icons round 1) | outline, rounded, filled, pixel |
+| 2026-12-23 | Repository browser knob (US4) | **layout A**, CI status first | A, B |
+| 2026-12-23 | Further knobs | **C** pull request queue (US5) and **D** contribution heatmap (US6), both built | C, D |
+| 2026-12-23 | Key face | **layout B**, big value first | A, B, C |
+| 2026-12-23 | Default theme | **mono** (white on black), as the constitution requires | - |
+| open | Colour treatment for the keys, colour themes besides mono | colour round 2 below | - |
+
+The notifications icon and key rows are no longer needed in v1 (story 9 moved out of v1 on 2026-12-23); they stay
+in the sheets for a later feature.
 
 ## Icons
 
@@ -32,8 +47,8 @@ arrow merging), 6 notifications (bell with an unread dot), 7 releases (tag), 8 a
 the commit node, the CI glyph (the whole badge in the filled family), the merging branch, the unread dot, the tag
 hole, the exclamation, the most intense squares.
 
-Chosen: **not yet**. Provisional pick for the colour sheet and the mockups below: **rounded (J-R)**, because it
-stays legible at the 72x72 actions-list size and matches the round look of Stream Dock's built-in knobs.
+Chosen (2026-12-23): **filled (S-AA)**, no changes asked for. Round 1's colour sheet and mockups below used the
+provisional rounded family (J-R); round 2 uses the filled family.
 
 Round 2 (colour, 2026-12-22): [design/colour-round-1/sheet.png](design/colour-round-1/sheet.png), every
 treatment of the provisional rounded family. One row per subject (same order as above), one column per treatment:
@@ -61,7 +76,7 @@ mono, flat, duotone, gradient, pastel, neon, off.
 | 6 | neon | glowing accent lines on black |
 | 7 | off | dim grey (#5a5a5a), for a disabled or stale state |
 
-Chosen: **not yet**. Off state: **not yet** (candidate: column 7).
+Superseded: the user chose the filled family, so the colour choice is made from colour round 2 below.
 
 ## Control bar
 
@@ -94,9 +109,10 @@ Not mocked yet: the token state of C and D (drawn like set up, with "TOKEN" and 
 access" (a repository the token cannot see; like no-ci with "no access"); D has no private-hidden state (it shows
 no repository names; its counts include private contributions for the viewer).
 
-Chosen layout: **not yet** (one of A or B for the repository browser; C and D are the only candidates for their
-stories so far). Default theme: **mono** (white on black, like Stream Dock's built-in knobs). Colour themes
-offered through the `theme` setting: **not yet** (candidates: status, blue; "none" is allowed).
+Chosen (2026-12-23): **layout A** for the repository browser, and **C** (PR queue) and **D** (heatmap) are built
+too. Default theme: **mono** (white on black, like Stream Dock's built-in knobs). Colour themes offered through the
+`theme` setting: **not yet**; round 2 below shows the chosen layouts with the filled symbols in mono, status and two
+fluorescent themes.
 
 | State colour | mono | status | blue |
 |---|---|---|---|
@@ -129,17 +145,11 @@ Rows (each sheet): ci-pass A-C, ci-fail D-F, ci-running G-I, ci-none J-L, prs (7
 Y-AA, platform-minor (Actions) AB-AD, budget (64 % left, token 9 days, expiry marker) AE-AG, setup AH-AJ,
 token-expired AK-AM, rate-limited AN-AP, offline AQ-AS, private-hidden AT-AV.
 
-Chosen key layout: **not yet**.
+Chosen (2026-12-23): **layout B** (value first).
 
 ## Questions for the user
 
-1. Icon family: outline (A-I), rounded (J-R), filled (S-AA) or pixel (AB-AJ)? Changes such as "rounded, but the
-   bell from filled" are welcome.
-2. Colour: which treatment for the keys (mono, flat, duotone, gradient, pastel, neon), and is "off" right for a
-   stale or disabled key?
-3. Repository browser: layout A (status first) or B (counts first)? Are C (PR queue) and D (heatmap) right?
-4. Colour themes to offer besides mono: status, blue, both or none?
-5. Key face: A (symbol first), B (value first) or C (status frame)?
+Answered on 2026-12-23 (see "Decisions"). Open questions are listed under "Colour round 2".
 
 ## Regenerating
 

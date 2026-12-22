@@ -4,8 +4,8 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft (awaiting the user's confirmation and answers to the three questions marked
-`NEEDS CLARIFICATION`)
+**Status**: Clarified 2026-12-23 (questions answered; feasibility approved as "go with limits"; designs chosen
+in `design.md`)
 
 **Input**: User description: "GitHub Monitor: a MiraBox Stream Dock plugin that shows the state of the user's
 GitHub account at a glance: CI results, pull requests and issues waiting, unread notifications, security
@@ -16,6 +16,21 @@ knob, contribution heatmap knob and streak key, security alerts key, release dow
 platform status key, token and budget key. Pressing opens the matching page in the browser. Never: any write to
 GitHub (re-run, merge, approve, comment, mark notifications read), never show private repository names or
 titles by default, never store the token in Stream Dock settings. Tests must never touch the real GitHub."
+
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: Should the plugin support a second, classic token with only the `notifications` scope for a notifications
+  key, or use the fine-grained read-only token only? → A: The fine-grained, read-only token only. The unread
+  notifications key (story 9) is moved out of v1.
+- Q: Should repositories of the organizations the user belongs to be included in v1? → A: Later. v1 covers only
+  the repositories the user's own account owns.
+- Q: Which repositories count by default for the CI overview, the repository browser and the alerts key? → A:
+  Automatic: every owned, non-archived repository that uses GitHub Actions; the user can exclude repositories in
+  the settings.
+- Q: Sign in through a registered GitHub App (device flow) for a public release? → A: Not decided; kept as a
+  later option (no change to the constitution now).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -84,8 +99,10 @@ The user wants one key that says whether anything is broken across their reposit
 2. **Given** two counted repositories fail, **When** the key is released, **Then** the run of the first one (most
    recently pushed) opens.
 3. **Given** an archived repository fails, **When** the overview is counted, **Then** it is not counted.
-4. **Given** a repository without any workflow, **When** the overview is counted, **Then** it is neither passing
-   nor failing and does not change the result.
+4. **Given** a repository without any workflow, **When** the overview is counted, **Then** it is not in the
+   automatic set and does not change the result.
+5. **Given** the user excluded a failing repository in the settings, **When** the overview is counted, **Then** it
+   is not counted.
 
 ---
 
@@ -220,23 +237,11 @@ only the zip's downloads are counted.
 
 ---
 
-### User Story 9 - Unread notifications key (Priority: P4)
+### User Story 9 - Unread notifications key (moved out of v1)
 
-- **Shows**: the number of unread notifications (all, or only those where the user participates); "999+" for
-  large numbers; never a title.
-- **Key press**: opens the notifications page. The plugin never marks anything read.
-
-**Why this priority**: GitHub accepts only a broader, classic token for notifications, so this story depends on
-the token decision. [NEEDS CLARIFICATION: Should the plugin support a second, classic token with only the
-`notifications` scope for this key, or leave the notifications key out (fine-grained token only)?]
-
-**Independent Test**: the fake GitHub returns 2,400 unread; the key shows "999+"; the fake records no write.
-
-**Acceptance Scenarios**:
-
-1. **Given** no notifications token, **When** the key appears, **Then** it shows "set up" with a hint that this key
-   needs its own token.
-2. **Given** a press, **When** the page opens, **Then** no request other than a read is sent.
+Moved out of v1 on 2026-12-23 (see Clarifications): GitHub accepts only a classic token for notifications, and
+v1 uses one fine-grained, read-only token. The story number stays reserved so stories 10 and 11 keep their
+numbers; a later feature can bring the key back with its own token decision.
 
 ---
 
@@ -289,6 +294,10 @@ the plugin slows down its polling.
 - **Not configured**: a key without a repository shows "choose a repository".
 - **Repository renamed, deleted or no longer visible**: "no access" on the controls that use it.
 - **Several controls showing the same data**: one shared reading, one request per interval.
+- **Organization repositories** (not covered in v1): the token sees only the user's own and public repositories,
+  so review requests and CI of private organization repositories are not counted; the settings say so.
+- **A repository starts or stops using GitHub Actions, or is archived**: the automatic set follows at the next
+  refresh of the repository list.
 - **Hidden controls** (another page or profile): their data is not polled.
 - **Computer wakes from sleep or Stream Dock restarts**: everything refreshes at once, then returns to its pace.
 - **Fast knob turns**: only the final position is drawn.
@@ -310,11 +319,10 @@ Setup and credentials
   logs, images or crash reports.
 - **FR-003**: Every control that needs the token MUST show the "set up" or "token" state when the token is missing,
   invalid, expired or revoked, and a small marker when it expires within 14 days.
-- **FR-004**: The plugin MUST work fully with one fine-grained, read-only token for the user's own account; which
-  other tokens it accepts is decided by the notifications question in story 9.
-- **FR-005**: The plugin MUST cover the repositories the user's account owns. [NEEDS CLARIFICATION: Should
-  repositories of the organizations the user belongs to be included in v1 (one more fine-grained token per
-  organization, possibly approved by each organization), or left for a later version?]
+- **FR-004**: The plugin MUST work fully with one fine-grained, read-only token for the user's own account and
+  MUST NOT ask for any other kind of token in v1 (no classic token, no other tool's login).
+- **FR-005**: The plugin MUST cover the repositories the user's own account owns; repositories of the user's
+  organizations are out of scope for v1.
 
 Read-only and privacy
 
@@ -344,9 +352,9 @@ Freshness and the shared budget
 Repositories and counting
 
 - **FR-016**: Users MUST be able to pick repositories from a list of the repositories the token can see.
-- **FR-017**: The CI overview, the repository browser and the alerts key MUST count the default set of
-  repositories unless the user picks a list. [NEEDS CLARIFICATION: Which repositories count by default: all
-  owned repositories, only non-archived repositories that have CI, or only a list the user picks?]
+- **FR-017**: By default the CI overview, the repository browser and the alerts key MUST count every owned,
+  non-archived repository that uses GitHub Actions; users MUST be able to exclude repositories from that set in
+  the settings.
 - **FR-018**: A repository's CI state MUST be that of the newest commit on its default branch (or the chosen
   branch): the worst conclusion of that commit's runs wins, skipped and neutral runs are ignored, no runs means
   "no CI".
@@ -373,9 +381,10 @@ Quality and labelling
 - **Action instance**: one placed key or knob (its context), its action type and its settings.
 - **Settings**: per action: repository or repositories, workflow, branch, mode, minimum severity, asset pattern,
   alias, theme, "show private names", "show titles", interval preset.
-- **Account connection**: whether a token is stored, the account it belongs to, its kind (fine-grained or
-  classic), its expiry and its state (working, invalid, expired, revoked).
-- **Repository**: owner, name, visibility, archived flag, default branch, alias, last push.
+- **Account connection**: whether a token is stored, the account it belongs to, its expiry and its state
+  (working, invalid, expired, revoked).
+- **Repository**: owner, name, visibility, archived flag, whether it uses GitHub Actions, whether the user
+  excluded it, default branch, alias, last push.
 - **CI status**: state (pass, fail, running, none), the run to open, when it finished.
 - **Count reading**: a number with its mode and freshness (fresh, stale, offline, rate-limited).
 - **Contribution calendar**: days with counts in the account's time zone, the streak, today's count.
@@ -409,9 +418,9 @@ Quality and labelling
   Dock 3.10.206 on Windows 11. macOS 11 or later is built and smoke-tested by CI only, with a test procedure for the
   user. Stream Dock has no Linux version.
 - Account: a personal GitHub account with dozens of owned repositories, public and private, that also belongs to
-  several organizations.
-- v1 authenticates with personal access tokens the user creates. Signing in through a registered GitHub App (device
-  flow) is a later feature for a public release; see `research.md`.
+  several organizations (whose repositories v1 does not cover).
+- v1 authenticates with one fine-grained, read-only personal access token the user creates. Signing in through a
+  registered GitHub App (device flow) is an undecided later option for a public release; see `research.md`.
 - Updates are polled; there is no push from GitHub without a server reachable from the internet.
 - Behaviour defaults (the user can change them): act on key release and knob release; knob lists stop at their
   ends; a press opens a page and never changes anything; private names, titles and the login hidden; mono theme;
@@ -426,5 +435,8 @@ Quality and labelling
 - Live push through webhooks (needs a server reachable from GitHub).
 - Repository traffic (clones and views) and Actions minutes or billing (need broader permissions; billing was not
   reachable in the feasibility probe).
+- The unread notifications key (story 9): needs a classic token (decided 2026-12-23).
+- Repositories of the user's organizations (decided 2026-12-23: later; one fine-grained token per organization or
+  a GitHub App).
 - GitHub Enterprise Server and other hosts than github.com.
 - Projects, packages, discussions, gists and code search.

@@ -1,12 +1,14 @@
 # Research: GitHub Monitor
 
 Phase 0 of the plan. This part is the feasibility check (step 2 of the Stream Dock skill), written before
-`speckit-plan`; the plan adds its own decisions under "Plan decisions". Checked on 2026-12-22. Figures about the
-user's account are rounded on purpose (constitution, principle III).
+`speckit-plan`; the plan adds its own decisions under "Plan decisions". Checked on 2026-12-22; verdict and
+decisions approved by the user on 2026-12-23. Figures about the user's account are rounded on purpose
+(constitution, principle III).
 
 ## Feasibility verdict
 
-- **Decision**: **Go with limits** (proposed, **not yet approved by the user**).
+- **Decision**: **Go with limits**, approved by the user on 2026-12-23 (chosen from Go with limits / Go / Stop,
+  together with the decisions under "Decisions" below).
 - **Rationale**: every planned read is available through GitHub's official, documented REST API (version
   2022-11-28) and GraphQL API, reachable over plain HTTPS from Windows and macOS with no elevation, driver or
   other app; the platform status comes from GitHub's public status page API without authentication. No
@@ -20,19 +22,18 @@ user's account are rounded on purpose (constitution, principle III).
   - a fine-grained token cannot call the Checks API: CI state comes from the Actions workflow-runs API instead
     (whether GraphQL `statusCheckRollup` works with a fine-grained token is unverified);
   - notifications accept only a classic token (`notifications` scope): fine-grained and GitHub App user tokens
-    are refused, so the notifications key needs a second token or is left out (decision 1 below);
+    are refused. Accepted: the notifications key is left out of v1 (decision 1);
   - a fine-grained token covers one resource owner: each organization needs its own token, possibly approved by
-    that organization, or the GitHub App route (decision 2);
+    that organization, or the GitHub App route. Accepted: organization repositories come later (decision 2);
   - no real-time push without a server; no write actions by policy (constitution, principle I).
 
 ## Summary
 
 - Interface: GitHub REST API 2022-11-28 and GraphQL API (official); githubstatus.com Statuspage API v2
   (official, public). Links under "Sources".
-- Authentication: a fine-grained personal access token, read-only, resource owner = the user, all owned
-  repositories (or selected ones); optionally a classic token with only the `notifications` scope for the
-  notifications key. Stored in Windows Credential Manager / macOS Keychain; never in Stream Dock settings, the
-  repository or the log.
+- Authentication: one fine-grained personal access token, read-only, resource owner = the user, all owned
+  repositories (or selected ones); no classic token in v1 (decision 1). Stored in Windows Credential Manager /
+  macOS Keychain; never in Stream Dock settings, the repository or the log.
 - Limits: 5,000 REST requests and 5,000 GraphQL points per hour per user, **shared with every other tool acting
   for the user** (gh, agents); a `304 Not Modified` answer to a conditional request is free (probed). Polled
   only; realistic latency 10-60 s for CI, at least 60 s for notifications.
@@ -144,8 +145,8 @@ user's account are rounded on purpose (constitution, principle III).
 | Option | What the user does | Pros | Cons | Verdict |
 |---|---|---|---|---|
 | A. Fine-grained PAT (read-only) | Settings > Developer settings > Fine-grained tokens > Generate: owner = own account; repository access = all (or selected); repository permissions read-only: Metadata, Actions, Commit statuses, Contents, Issues, Pull requests, Dependabot alerts (optional: Code scanning alerts, Secret scanning alerts); expiry up to 366 days. Paste into the property inspector. | No app registration; truly read-only; per-repository choice; the same on Windows and macOS. | One owner per token (organizations need their own, possibly approved by the organization); no Checks API; no notifications; manual renewal. | **Recommended for v1** |
-| B. Classic PAT, `notifications` scope only | Developer settings > Tokens (classic) > Generate, tick only `notifications`, set an expiry. | The only way to read notifications for a personal setup. | Can mark notifications read (the plugin never does); classic tokens unused for a year are removed by GitHub. | **Optional second token**, only for the notifications key (decision 1) |
-| C. Device flow with a GitHub App | The author registers a GitHub App (webhook off, "Enable Device Flow", read-only permissions incl. Checks, installable by any account); the user installs it and enters an 8-character code at github.com/login/device. The client ID is embedded (not secret). | Best for a public release: no token copying, Checks permission, 8 h tokens with refresh, works for organizations that install it. | The author registers and maintains the app; still no notifications; the refresh token must be stored and rotated; organization owners approve installs; needs the two device-flow `POST`s (a constitution amendment). | **Later, for a public release** (decision 4) |
+| B. Classic PAT, `notifications` scope only | Developer settings > Tokens (classic) > Generate, tick only `notifications`, set an expiry. | The only way to read notifications for a personal setup. | Can mark notifications read (the plugin never does); classic tokens unused for a year are removed by GitHub. | **Declined for v1** (decision 1, 2026-12-23) |
+| C. Device flow with a GitHub App | The author registers a GitHub App (webhook off, "Enable Device Flow", read-only permissions incl. Checks, installable by any account); the user installs it and enters an 8-character code at github.com/login/device. The client ID is embedded (not secret). | Best for a public release: no token copying, Checks permission, 8 h tokens with refresh, works for organizations that install it. | The author registers and maintains the app; still no notifications; the refresh token must be stored and rotated; organization owners approve installs; needs the two device-flow `POST`s (a constitution amendment). | **Later option, not decided** (decision 4, 2026-12-23) |
 | D. OAuth App device flow | Register an OAuth App with device flow. | Simple. | Private repositories need the classic `repo` scope: full read/write. | Not recommended |
 | E. Reuse `gh auth token` | Install and log in to the GitHub CLI; the plugin runs `gh auth token` after explicit consent. | Zero setup where gh exists. | Grants the plugin write scopes; depends on gh being on Stream Dock's PATH; another app's credential. | Opt-in fallback at most |
 
@@ -156,7 +157,7 @@ user's account are rounded on purpose (constitution, principle III).
 | Watched repository CI | REST workflow runs (default branch, 20 per page) + ETag | 30 s idle, 10 s while a run is queued or in progress, 5 min when hidden | 1 request, 0 if 304 | 360 / ~20 |
 | CI overview, all counted repositories | REST per repository with ETag; or GraphQL `statusCheckRollup` in pages of 50 if it works with the token | 5 min | about one request per repository, mostly 304, or 2 points | ~900 / ~30 (REST); 24 points (GraphQL) |
 | Pull requests and review requests | GraphQL `search(type: ISSUE)` counts, one query for all modes | 2 min | 1 point | 30 points |
-| Notifications | REST `GET /notifications?per_page=1` + `If-Modified-Since` | `X-Poll-Interval` (60 s) | 1 request, 0 if 304 | 60 / ~10 |
+| Notifications (not in v1) | REST `GET /notifications?per_page=1` + `If-Modified-Since` | `X-Poll-Interval` (60 s) | 1 request, 0 if 304 | 60 / ~10 |
 | Release downloads | REST latest release (or 100 per page for totals) + ETag | 30 min | 1 request | 2 per repository |
 | Security alerts | GraphQL `vulnerabilityAlerts(states: OPEN){totalCount}` per repository; REST Dependabot alerts for one repository | 30 min | 1-2 points / 1 request per page | 4 |
 | Issues | GraphQL counts (overview query or `is:open is:issue assignee:@me`) | 5 min | 1 point | 12 |
@@ -180,7 +181,7 @@ brackets in the first column.
 | 1 | Key: CI status (US1) | pass / fail / running / none for the default branch head; press opens the run | REST workflow runs, grouped by newest `head_sha`, worst wins | Actions read [repo for private] | 1, 0 on 304 | **Feasible** | name only if typed or public; alias |
 | 2 | Key: CI overview (US2) | "3 failing / 1 running"; press opens the first failing run | REST per repository with ETag; GraphQL rollup if it works with the token (with a classic token: 50 repositories in 1 point) | Actions read; rollup may need Checks | about one request per repository, mostly 304, or 2 points | **Feasible** (REST); GraphQL path **unverified** for fine-grained | counts only |
 | 3 | Key: PR and issue counts (US3) | count per mode; press opens the matching search | GraphQL `search(... type: ISSUE, first: 0){issueCount}` (all modes in one query) | Pull requests, Issues read | 1 point | **Feasible with limits**: a fine-grained token sees only the owner's and public repositories, so review requests from private organization repositories are missed | count only |
-| 4 | Key: notifications (US9) | unread count, "999+"; press opens the notifications page | REST `/notifications?per_page=1`, `Link rel="last"` | classic `notifications` only | 1, 0 on 304 | **Feasible with limits** (second token) | never titles; never marks read |
+| 4 | Key: notifications (US9) | unread count, "999+"; press opens the notifications page | REST `/notifications?per_page=1`, `Link rel="last"` | classic `notifications` only | 1, 0 on 304 | **Feasible with limits** (second token); **not in v1** (decision 1) | never titles; never marks read |
 | 5 | Key: release downloads (US8) | downloads of matching assets; press opens the release | REST releases, sum of `assets[].download_count` filtered by pattern (checksum files inflate a plain sum) | Contents read (none for public) | 1, 0 on 304 | **Feasible** | public data for public repositories |
 | 6 | Key: security alerts (US7) | open Dependabot alerts at or above a severity; press opens the security tab | GraphQL `vulnerabilityAlerts`; REST Dependabot alerts (cursor paging); code scanning returns 404 "no analysis found" where not set up | Dependabot alerts read (+ code / secret scanning) [repo or security_events] | 1-2 points | **Feasible**; needs filters: old repositories hold most open alerts | counts hidden by default on camera; never log advisory details |
 | 7 | Key: issues (US3, a mode) | open issues (REST `open_issues_count` includes PRs, so GraphQL `issues(states: OPEN)`) | GraphQL | Issues read | 1 point | **Feasible** | count only |
@@ -242,23 +243,40 @@ No probe used a fine-grained token: none exists for this plugin yet (creating on
 - Branding: no GitHub logo or Octocat in the icons; the README says the plugin is not affiliated with GitHub.
 - macOS: Keychain prompts after updates of an unsigned binary; TLS roots.
 
-## Open questions
+## Decisions
 
-Decisions for the user (the first three are the spec's `NEEDS CLARIFICATION` markers):
+Answered by the user on 2026-12-23 (the first three were the spec's `NEEDS CLARIFICATION` markers; the spec's
+"Clarifications / Session 2026-12-23" records them too):
 
-1. **Tokens**: fine-grained token only (no notifications key), or also a classic token with only the
-   `notifications` scope for the notifications key (it can mark notifications read, which the plugin never does)?
-2. **Organization repositories**: include repositories of the user's organizations (about ten)
-   in v1, with one more fine-grained token per organization (some organizations may need to approve it), or leave
-   them for later (the GitHub App route covers them more easily)?
-3. **Default repository set** for the CI overview, the repository browser and alerts: all owned repositories,
-   only non-archived repositories that have CI, or only a list the user picks?
-4. **Public release later**: register and maintain a GitHub App with device flow (better sign-in, Checks
-   permission, organizations; needs a constitution amendment for its two `POST`s), or stay with tokens?
-5. **Approve the verdict**: Go with limits / Go / Stop.
+1. **Tokens**
+   - **Decision**: one fine-grained, read-only token only; no classic `notifications` token. The unread
+     notifications key (US9) is out of v1.
+   - **Rationale**: the user chose the recommended option: a truly read-only token, one secret to manage.
+   - **Alternatives considered**: a second classic token with only the `notifications` scope (it can mark
+     notifications read; needed for US9).
+2. **Organization repositories**
+   - **Decision**: later; v1 covers only the repositories the user's own account owns.
+   - **Rationale**: a fine-grained token covers one owner; about ten more tokens, some needing organization
+     approval, are not worth it for v1; a GitHub App would cover organizations more easily later.
+   - **Alternatives considered**: one fine-grained token per organization in v1.
+3. **Default repository set** (CI overview, repository browser, alerts)
+   - **Decision**: automatic: every owned, non-archived repository that uses GitHub Actions; the user can exclude
+     repositories in the settings.
+   - **Rationale**: the user chose the recommended option; repositories without CI would only add "no CI" noise.
+   - **Alternatives considered**: all owned repositories; only a list the user picks.
+4. **GitHub App with device flow for a public release**
+   - **Decision**: not decided; kept as a later option. No constitution amendment now.
+   - **Rationale**: v1 is for the user's own desk; the App needs registration and maintenance by the author.
+   - **Alternatives considered**: register it now; stay with tokens for good.
+5. **Verdict**: Go with limits (approved, see the top of this file).
 
-Technical question to settle once the token exists (no user decision needed): does GraphQL `statusCheckRollup`
-work with a fine-grained token? It decides between the 2-query GraphQL overview and per-repository REST polling.
+Open technical questions for the plan (no user decision needed):
+
+- Does GraphQL `statusCheckRollup` work with a fine-grained token? It decides between the 2-query GraphQL overview
+  and per-repository REST polling.
+- How to tell cheaply which repositories "use GitHub Actions" for the automatic set (for example the
+  `total_count` of `GET /repos/{owner}/{repo}/actions/workflows?per_page=1` with an ETag, refreshed with the
+  repository list, or a GraphQL check for a `.github/workflows` folder): to be decided and measured in the plan.
 
 ## Plan decisions
 
