@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <rect width="144" height="144" fill="#000000"/>
+  <g color="#f5a623" transform="translate(10 10) scale(0.24)"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 72 H36 L48 46 L62 100 L72 72 H79"/>
+  <path d="M113 72 H124"/>
+  <circle class="accent" stroke="currentColor" cx="96" cy="72" r="15"/>
+</g></g>
+  <text x="134" y="32" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c"></text>
+  <text x="72" y="92" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="40" fill="#ffffff">MINOR</text>
+  <text x="72" y="126" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">Actions</text>
+  
+</svg>

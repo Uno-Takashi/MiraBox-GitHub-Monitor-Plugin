@@ -1,0 +1,146 @@
+[
+  {
+    "label": "A",
+    "file": "design/icons/plugin/outline-plugin.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/icons/ci/outline-ci-pass.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/icons/ci/outline-ci-fail.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/icons/ci/outline-ci-running.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/icons/prs/outline-prs.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/icons/notifications/outline-notifications.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/icons/releases/outline-releases.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/icons/alerts/outline-alerts.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/icons/contributions/outline-contributions.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/icons/plugin/rounded-plugin.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/icons/ci/rounded-ci-pass.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/icons/ci/rounded-ci-fail.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/icons/ci/rounded-ci-running.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/icons/prs/rounded-prs.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/icons/notifications/rounded-notifications.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/icons/releases/rounded-releases.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/icons/alerts/rounded-alerts.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/icons/contributions/rounded-contributions.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/icons/plugin/filled-plugin.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/icons/ci/filled-ci-pass.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/icons/ci/filled-ci-fail.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/icons/ci/filled-ci-running.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/icons/prs/filled-prs.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/icons/notifications/filled-notifications.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/icons/releases/filled-releases.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/icons/alerts/filled-alerts.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/icons/contributions/filled-contributions.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/icons/plugin/pixel-plugin.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/icons/ci/pixel-ci-pass.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/icons/ci/pixel-ci-fail.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/icons/ci/pixel-ci-running.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/icons/prs/pixel-prs.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/icons/notifications/pixel-notifications.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/icons/releases/pixel-releases.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/icons/alerts/pixel-alerts.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/icons/contributions/pixel-contributions.svg"
+  }
+]

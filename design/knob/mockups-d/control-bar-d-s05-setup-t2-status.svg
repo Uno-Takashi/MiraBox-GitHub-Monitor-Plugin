@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="12" y="22" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">Contributions</text>
+  <text x="164" y="22" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#f5a623"></text>
+  
+  
+  <text x="12" y="70" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="24" fill="#5a5a5a">SET UP</text><text x="12" y="90" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#f5a623">add a token</text>
+</svg>

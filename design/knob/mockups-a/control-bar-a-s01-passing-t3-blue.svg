@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="12" y="24" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">my-plugin</text>
+  <text x="164" y="24" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c9bb5">3/12</text>
+  
+  <g color="#60a5fa" transform="translate(10 34) scale(0.32)"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="72" cy="72" r="50"/>
+  <path class="accent" stroke="currentColor" stroke-width="12" d="M49 74 L64 89 L95 58"/>
+</g></g>
+  <text x="64" y="62" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="24" fill="#93c5fd">passing</text>
+  <text x="64" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#8c9bb5">main</text>
+  <text x="12" y="102" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">PR 3</text>
+  <text x="54" y="102" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">IS 1</text>
+  <text x="96" y="102" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#ffffff">AL !</text>
+  <text x="164" y="102" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#8c9bb5">2m</text>
+</svg>

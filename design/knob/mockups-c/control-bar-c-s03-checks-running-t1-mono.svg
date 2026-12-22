@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="12" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="22" fill="#ffffff">#133</text>
+  <text x="164" y="24" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">4/7</text>
+  
+  <text x="12" y="45" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">notes</text>
+  <g color="#ffffff" transform="translate(10 53) scale(0.21)"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M72 22 A50 50 0 1 1 22 72"/>
+</g>
+<g class="accent" fill="currentColor"><circle cx="50" cy="72" r="7"/><circle cx="72" cy="72" r="7"/><circle cx="94" cy="72" r="7"/></g></g>
+  <text x="48" y="69" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">checks running</text>
+  <text x="48" y="87" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">no review yet</text>
+  <rect x="82" y="11" width="42" height="18" rx="4" fill="none" stroke="#8c8c8c" stroke-width="1.5"/><text x="103" y="24" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#8c8c8c">DRAFT</text>
+  <rect x="12" y="100" width="152" height="4" rx="2" fill="#3c3c3c"/>
+  <rect x="78" y="100" width="24" height="4" rx="2" fill="#ffffff"/>
+</svg>

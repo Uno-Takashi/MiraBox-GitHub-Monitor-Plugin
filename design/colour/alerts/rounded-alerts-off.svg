@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+
+<rect width="144" height="144" fill="#111418"/>
+<g color="#5a5a5a" transform="translate(0 0) scale(1)">
+
+<g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M72 20 L114 33 V68 C114 95 97 112 72 124 C47 112 30 95 30 68 V33 Z"/>
+  <path class="accent" stroke="#5a5a5a" stroke-width="12" d="M72 48 V78" color="#5a5a5a"/>
+</g>
+<circle class="accent" fill="#5a5a5a" cx="72" cy="97" r="7" color="#5a5a5a"/>
+
+</g>
+</svg>

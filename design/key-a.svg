@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <!-- Key layout A (symbol first): a 68 px symbol, the value, a caption. -->
+  <rect width="144" height="144" fill="{{bg}}"/>
+  <g color="{{#stale}}{{faded}}{{/stale}}{{^stale}}{{tone}}{{/stale}}" transform="translate(38 12) scale(0.47)">{{#g_pass}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="72" cy="72" r="50"/>
+  <path class="accent" stroke="currentColor" stroke-width="12" d="M49 74 L64 89 L95 58"/>
+</g>{{/g_pass}}{{#g_fail}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="72" cy="72" r="50"/>
+  <path class="accent" stroke="currentColor" stroke-width="12" d="M55 55 L89 89 M89 55 L55 89"/>
+</g>{{/g_fail}}{{#g_run}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M72 22 A50 50 0 1 1 22 72"/>
+</g>
+<g class="accent" fill="currentColor"><circle cx="50" cy="72" r="7"/><circle cx="72" cy="72" r="7"/><circle cx="94" cy="72" r="7"/></g>{{/g_run}}{{#g_none}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"><circle cx="72" cy="72" r="50" stroke-dasharray="2 18"/><path d="M54 72 H90"/></g>{{/g_none}}{{#g_prs}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="42" cy="33" r="11"/>
+  <circle cx="42" cy="111" r="11"/>
+  <path d="M42 44 V100"/>
+  <g class="accent" stroke="currentColor">
+    <circle cx="102" cy="111" r="11"/>
+    <path d="M102 100 V62 Q102 40 80 40 H67"/>
+    <path d="M79 27 L66 40 L79 53"/>
+  </g>
+</g>{{/g_prs}}{{#g_bell}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M38 100 C48 92 50 84 50 72 V64 A22 22 0 0 1 94 64 V72 C94 84 96 92 106 100 Z"/>
+  <path d="M62 111 A10 10 0 0 0 82 111"/>
+  <path d="M72 30 V42"/>
+</g>
+<circle class="accent" fill="currentColor" cx="107" cy="33" r="11"/>{{/g_bell}}{{#g_contrib}}<g fill="currentColor"><rect x="16" y="16" width="22" height="22" rx="6" fill-opacity="0.45"/><rect x="46" y="16" width="22" height="22" rx="6" fill-opacity="0.2"/><rect x="106" y="16" width="22" height="22" rx="6" fill-opacity="0.7"/><rect x="46" y="46" width="22" height="22" rx="6" fill-opacity="0.7"/><rect x="76" y="46" width="22" height="22" rx="6" fill-opacity="0.2"/><rect x="16" y="76" width="22" height="22" rx="6" fill-opacity="0.2"/><rect x="76" y="76" width="22" height="22" rx="6" fill-opacity="0.7"/><rect x="106" y="76" width="22" height="22" rx="6" fill-opacity="0.45"/><rect x="16" y="106" width="22" height="22" rx="6" fill-opacity="0.7"/><rect x="76" y="106" width="22" height="22" rx="6" fill-opacity="0.45"/></g>
+<g class="accent" fill="currentColor"><rect x="76" y="16" width="22" height="22" rx="6"/><rect x="16" y="46" width="22" height="22" rx="6"/><rect x="106" y="46" width="22" height="22" rx="6"/><rect x="46" y="76" width="22" height="22" rx="6"/><rect x="46" y="106" width="22" height="22" rx="6"/><rect x="106" y="106" width="22" height="22" rx="6"/></g>{{/g_contrib}}{{#g_alert}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M72 20 L114 33 V68 C114 95 97 112 72 124 C47 112 30 95 30 68 V33 Z"/>
+  <path class="accent" stroke="currentColor" stroke-width="12" d="M72 48 V78"/>
+</g>
+<circle class="accent" fill="currentColor" cx="72" cy="97" r="7"/>{{/g_alert}}{{#g_tag}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M26 26 H70 L120 76 L76 120 L26 70 Z"/>
+  <circle class="accent" stroke="currentColor" cx="51" cy="51" r="8"/>
+</g>{{/g_tag}}{{#g_pulse}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 72 H36 L48 46 L62 100 L72 72 H79"/>
+  <path d="M113 72 H124"/>
+  <circle class="accent" stroke="currentColor" cx="96" cy="72" r="15"/>
+</g>{{/g_pulse}}{{#g_key}}<g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="48" cy="72" r="22"/>
+  <path d="M70 72 H122 M106 72 V92 M90 72 V86"/>
+</g>{{/g_key}}</g>
+  <text x="72" y="108" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="22" fill="{{valueColor}}">{{value}}</text>
+  <text x="72" y="130" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="{{#stale}}{{tone}}{{/stale}}{{^stale}}{{dim}}{{/stale}}">{{caption}}</text>
+  {{#expiring}}<circle cx="134" cy="10" r="4" fill="{{warn}}"/>{{/expiring}}
+</svg>

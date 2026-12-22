@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <rect width="144" height="144" fill="#000000"/>
+  <g color="#ffffff" transform="translate(38 12) scale(0.47)"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="48" cy="72" r="22"/>
+  <path d="M70 72 H122 M106 72 V92 M90 72 V86"/>
+</g></g>
+  <text x="72" y="108" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="22" fill="#5a5a5a">TOKEN</text>
+  <text x="72" y="130" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">expired</text>
+  
+</svg>

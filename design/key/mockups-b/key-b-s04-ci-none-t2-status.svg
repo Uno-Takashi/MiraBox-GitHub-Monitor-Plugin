@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <rect width="144" height="144" fill="#000000"/>
+  <g color="#5a5a5a" transform="translate(10 10) scale(0.24)"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"><circle cx="72" cy="72" r="50" stroke-dasharray="2 18"/><path d="M54 72 H90"/></g></g>
+  <text x="134" y="32" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c"></text>
+  <text x="72" y="92" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="40" fill="#5a5a5a">--</text>
+  <text x="72" y="126" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="#8c8c8c">notes</text>
+  
+</svg>

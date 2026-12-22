@@ -1,0 +1,255 @@
+{
+  "description": "States and themes for svg-tools.mjs mockup. Sample values are invented (no real account data). Theme keys are colours; a state's tone picks the colour of status parts, valueTone the colour of the value; flags switch template blocks (glyph flags g_*, stale, expiring, draft, grid).",
+  "themes": {
+    "mono": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#8c8c8c",
+      "track": "#3c3c3c",
+      "value": "#ffffff",
+      "accent": "#ffffff",
+      "pass": "#ffffff",
+      "fail": "#ffffff",
+      "running": "#ffffff",
+      "count": "#ffffff",
+      "warn": "#ffffff",
+      "offline": "#6e6e6e",
+      "faded": "#5a5a5a",
+      "alertColor": "#ffffff",
+      "heat0": "#1c1c1c",
+      "heat1": "#4a4a4a",
+      "heat2": "#7c7c7c",
+      "heat3": "#b4b4b4",
+      "heat4": "#ffffff"
+    },
+    "status": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#8c8c8c",
+      "track": "#3c3c3c",
+      "value": "#ffffff",
+      "accent": "#60a5fa",
+      "pass": "#34d399",
+      "fail": "#ef4444",
+      "running": "#f5a623",
+      "count": "#60a5fa",
+      "warn": "#f5a623",
+      "offline": "#6e6e6e",
+      "faded": "#5a5a5a",
+      "alertColor": "#f97316",
+      "heat0": "#1a2420",
+      "heat1": "#0f4d2e",
+      "heat2": "#15803d",
+      "heat3": "#22c55e",
+      "heat4": "#86efac"
+    },
+    "blue": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#8c9bb5",
+      "track": "#1e2a44",
+      "value": "#93c5fd",
+      "accent": "#60a5fa",
+      "pass": "#60a5fa",
+      "fail": "#f87171",
+      "running": "#a5b4fc",
+      "count": "#60a5fa",
+      "warn": "#fbbf24",
+      "offline": "#6e7685",
+      "faded": "#4b5262",
+      "alertColor": "#93c5fd",
+      "heat0": "#161c2a",
+      "heat1": "#1e3a8a",
+      "heat2": "#2563eb",
+      "heat3": "#60a5fa",
+      "heat4": "#bfdbfe"
+    }
+  },
+  "states": [
+    {
+      "name": "passing",
+      "tone": "pass",
+      "flags": {
+        "g_pass": true
+      },
+      "values": {
+        "label": "my-plugin",
+        "pos": "3/12",
+        "value": "passing",
+        "note": "",
+        "prs": "3",
+        "issues": "1",
+        "alerts": "!",
+        "thumb": 40
+      }
+    },
+    {
+      "name": "failing",
+      "tone": "fail",
+      "flags": {
+        "g_fail": true
+      },
+      "values": {
+        "label": "my-plugin",
+        "pos": "3/12",
+        "value": "failing",
+        "note": "",
+        "prs": "3",
+        "issues": "1",
+        "alerts": "!",
+        "thumb": 40
+      }
+    },
+    {
+      "name": "running",
+      "tone": "running",
+      "flags": {
+        "g_run": true
+      },
+      "values": {
+        "label": "my-plugin",
+        "pos": "3/12",
+        "value": "running",
+        "note": "",
+        "prs": "3",
+        "issues": "1",
+        "alerts": "!",
+        "thumb": 40
+      }
+    },
+    {
+      "name": "no-ci",
+      "tone": "faded",
+      "valueTone": "faded",
+      "flags": {
+        "g_none": true,
+        "plain": true
+      },
+      "values": {
+        "label": "notes",
+        "pos": "4/12",
+        "value": "no CI",
+        "note": "no CI",
+        "prs": "0",
+        "issues": "2",
+        "alerts": "0",
+        "thumb": 54
+      }
+    },
+    {
+      "name": "loading",
+      "tone": "faded",
+      "valueTone": "faded",
+      "flags": {
+        "g_none": true,
+        "plain": true
+      },
+      "values": {
+        "label": "my-plugin",
+        "pos": "--",
+        "value": "--",
+        "note": "",
+        "prs": "--",
+        "issues": "--",
+        "alerts": "--",
+        "thumb": 12
+      }
+    },
+    {
+      "name": "setup",
+      "tone": "warn",
+      "valueTone": "faded",
+      "flags": {
+        "g_key": true,
+        "plain": true
+      },
+      "values": {
+        "label": "GitHub",
+        "pos": "",
+        "value": "SET UP",
+        "note": "SET UP",
+        "prs": "--",
+        "issues": "--",
+        "alerts": "--",
+        "thumb": 12
+      }
+    },
+    {
+      "name": "token",
+      "tone": "fail",
+      "valueTone": "faded",
+      "flags": {
+        "g_key": true,
+        "plain": true
+      },
+      "values": {
+        "label": "GitHub",
+        "pos": "",
+        "value": "TOKEN",
+        "note": "TOKEN",
+        "prs": "--",
+        "issues": "--",
+        "alerts": "--",
+        "thumb": 12
+      }
+    },
+    {
+      "name": "rate-limited",
+      "tone": "warn",
+      "valueTone": "faded",
+      "flags": {
+        "g_pass": true,
+        "stale": true,
+        "plain": true
+      },
+      "values": {
+        "label": "my-plu..",
+        "pos": "3/12",
+        "value": "passing",
+        "note": "LIMIT 14:05",
+        "prs": "3",
+        "issues": "1",
+        "alerts": "!",
+        "thumb": 40
+      }
+    },
+    {
+      "name": "offline",
+      "tone": "offline",
+      "valueTone": "faded",
+      "flags": {
+        "g_pass": true,
+        "stale": true,
+        "plain": true
+      },
+      "values": {
+        "label": "my-plugin",
+        "pos": "3/12",
+        "value": "passing",
+        "note": "OFFLINE",
+        "prs": "3",
+        "issues": "1",
+        "alerts": "!",
+        "thumb": 40
+      }
+    },
+    {
+      "name": "private-hidden",
+      "tone": "pass",
+      "flags": {
+        "g_pass": true,
+        "expiring": true
+      },
+      "values": {
+        "label": "private",
+        "pos": "5/12",
+        "value": "passing",
+        "note": "",
+        "prs": "1",
+        "issues": "0",
+        "alerts": "!",
+        "thumb": 68
+      }
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "description": "States and themes for svg-tools.mjs mockup. Sample values are invented (no real account data). Theme keys are colours; a state's tone picks the colour of status parts, valueTone the colour of the value; flags switch template blocks (glyph flags g_*, stale, expiring, draft, grid).",
+  "themes": {
+    "mono": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#8c8c8c",
+      "track": "#3c3c3c",
+      "value": "#ffffff",
+      "accent": "#ffffff",
+      "pass": "#ffffff",
+      "fail": "#ffffff",
+      "running": "#ffffff",
+      "count": "#ffffff",
+      "warn": "#ffffff",
+      "offline": "#6e6e6e",
+      "faded": "#5a5a5a",
+      "alertColor": "#ffffff",
+      "heat0": "#1c1c1c",
+      "heat1": "#4a4a4a",
+      "heat2": "#7c7c7c",
+      "heat3": "#b4b4b4",
+      "heat4": "#ffffff"
+    },
+    "status": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#8c8c8c",
+      "track": "#3c3c3c",
+      "value": "#ffffff",
+      "accent": "#60a5fa",
+      "pass": "#34d399",
+      "fail": "#ef4444",
+      "running": "#f5a623",
+      "count": "#60a5fa",
+      "warn": "#f5a623",
+      "offline": "#6e6e6e",
+      "faded": "#5a5a5a",
+      "alertColor": "#f97316",
+      "heat0": "#1a2420",
+      "heat1": "#0f4d2e",
+      "heat2": "#15803d",
+      "heat3": "#22c55e",
+      "heat4": "#86efac"
+    },
+    "blue": {
+      "bg": "#000000",
+      "fg": "#ffffff",
+      "dim": "#8c9bb5",
+      "track": "#1e2a44",
+      "value": "#93c5fd",
+      "accent": "#60a5fa",
+      "pass": "#60a5fa",
+      "fail": "#f87171",
+      "running": "#a5b4fc",
+      "count": "#60a5fa",
+      "warn": "#fbbf24",
+      "offline": "#6e7685",
+      "faded": "#4b5262",
+      "alertColor": "#93c5fd",
+      "heat0": "#161c2a",
+      "heat1": "#1e3a8a",
+      "heat2": "#2563eb",
+      "heat3": "#60a5fa",
+      "heat4": "#bfdbfe"
+    }
+  },
+  "states": [
+    {
+      "name": "ci-pass",
+      "tone": "pass",
+      "flags": {
+        "g_pass": true
+      },
+      "values": {
+        "value": "passing",
+        "big": "PASS",
+        "tag": "",
+        "caption": "my-plugin"
+      }
+    },
+    {
+      "name": "ci-fail",
+      "tone": "fail",
+      "flags": {
+        "g_fail": true
+      },
+      "values": {
+        "value": "failing",
+        "big": "FAIL",
+        "tag": "",
+        "caption": "my-plugin"
+      }
+    },
+    {
+      "name": "ci-running",
+      "tone": "running",
+      "flags": {
+        "g_run": true
+      },
+      "values": {
+        "value": "running",
+        "big": "RUN",
+        "tag": "",
+        "caption": "my-plugin"
+      }
+    },
+    {
+      "name": "ci-none",
+      "tone": "faded",
+      "valueTone": "faded",
+      "flags": {
+        "g_none": true
+      },
+      "values": {
+        "value": "no CI",
+        "big": "--",
+        "tag": "",
+        "caption": "notes"
+      }
+    },
+    {
+      "name": "prs",
+      "tone": "count",
+      "flags": {
+        "g_prs": true
+      },
+      "values": {
+        "value": "7",
+        "big": "7",
+        "tag": "",
+        "caption": "to review"
+      }
+    },
+    {
+      "name": "notifications",
+      "tone": "count",
+      "flags": {
+        "g_bell": true
+      },
+      "values": {
+        "value": "999+",
+        "big": "999+",
+        "tag": "",
+        "caption": "unread"
+      }
+    },
+    {
+      "name": "contributions",
+      "tone": "pass",
+      "flags": {
+        "g_contrib": true
+      },
+      "values": {
+        "value": "12 days",
+        "big": "12d",
+        "tag": "",
+        "caption": "today 3"
+      }
+    },
+    {
+      "name": "alerts-hidden",
+      "tone": "warn",
+      "flags": {
+        "g_alert": true
+      },
+      "values": {
+        "value": "high",
+        "big": "HIGH",
+        "tag": "",
+        "caption": "alerts"
+      }
+    },
+    {
+      "name": "releases",
+      "tone": "count",
+      "flags": {
+        "g_tag": true
+      },
+      "values": {
+        "value": "1.2k",
+        "big": "1.2k",
+        "tag": "",
+        "caption": "downloads"
+      }
+    },
+    {
+      "name": "platform-minor",
+      "tone": "warn",
+      "flags": {
+        "g_pulse": true
+      },
+      "values": {
+        "value": "minor",
+        "big": "MINOR",
+        "tag": "",
+        "caption": "Actions"
+      }
+    },
+    {
+      "name": "budget",
+      "tone": "pass",
+      "flags": {
+        "g_key": true,
+        "expiring": true
+      },
+      "values": {
+        "value": "64%",
+        "big": "64%",
+        "tag": "9d",
+        "caption": "token 9 days"
+      }
+    },
+    {
+      "name": "setup",
+      "tone": "warn",
+      "valueTone": "faded",
+      "flags": {
+        "g_key": true
+      },
+      "values": {
+        "value": "SET UP",
+        "big": "--",
+        "tag": "SET UP",
+        "caption": "add a token"
+      }
+    },
+    {
+      "name": "token-expired",
+      "tone": "fail",
+      "valueTone": "faded",
+      "flags": {
+        "g_key": true
+      },
+      "values": {
+        "value": "TOKEN",
+        "big": "--",
+        "tag": "TOKEN",
+        "caption": "expired"
+      }
+    },
+    {
+      "name": "rate-limited",
+      "tone": "warn",
+      "valueTone": "faded",
+      "flags": {
+        "g_pass": true,
+        "stale": true
+      },
+      "values": {
+        "value": "passing",
+        "big": "PASS",
+        "tag": "LIMIT",
+        "caption": "limit 14:05"
+      }
+    },
+    {
+      "name": "offline",
+      "tone": "offline",
+      "valueTone": "faded",
+      "flags": {
+        "g_pass": true,
+        "stale": true
+      },
+      "values": {
+        "value": "passing",
+        "big": "PASS",
+        "tag": "OFF",
+        "caption": "offline"
+      }
+    },
+    {
+      "name": "private-hidden",
+      "tone": "pass",
+      "flags": {
+        "g_pass": true
+      },
+      "values": {
+        "value": "passing",
+        "big": "PASS",
+        "tag": "",
+        "caption": "private"
+      }
+    }
+  ]
+}

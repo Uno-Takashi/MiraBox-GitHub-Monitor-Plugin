@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="12" y="24" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">my-plu..</text>
+  <text x="140" y="24" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#f5a623">LIMIT 14:05</text>
+  <g color="#5a5a5a" transform="translate(146 8) scale(0.15)"><g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="72" cy="72" r="50"/>
+  <path class="accent" stroke="currentColor" stroke-width="12" d="M49 74 L64 89 L95 58"/>
+</g></g>
+  
+  <text x="32" y="68" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="28" fill="#5a5a5a">3</text>
+  <text x="88" y="68" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="28" fill="#5a5a5a">1</text>
+  <text x="144" y="68" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="28" fill="#5a5a5a">!</text>
+  <text x="32" y="86" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#8c8c8c">PRS</text>
+  <text x="88" y="86" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#8c8c8c">ISSUES</text>
+  <text x="144" y="86" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#8c8c8c">ALERTS</text>
+  <rect x="12" y="99" width="152" height="4" rx="2" fill="#3c3c3c"/>
+  <rect x="40" y="99" width="24" height="4" rx="2" fill="#ffffff"/>
+</svg>

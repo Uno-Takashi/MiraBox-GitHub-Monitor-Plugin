@@ -1,0 +1,194 @@
+[
+  {
+    "label": "A",
+    "file": "design/key/mockups-b/key-b-s01-ci-pass-t1-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/key/mockups-b/key-b-s01-ci-pass-t2-status.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/key/mockups-b/key-b-s01-ci-pass-t3-blue.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/key/mockups-b/key-b-s02-ci-fail-t1-mono.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/key/mockups-b/key-b-s02-ci-fail-t2-status.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/key/mockups-b/key-b-s02-ci-fail-t3-blue.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/key/mockups-b/key-b-s03-ci-running-t1-mono.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/key/mockups-b/key-b-s03-ci-running-t2-status.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/key/mockups-b/key-b-s03-ci-running-t3-blue.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/key/mockups-b/key-b-s04-ci-none-t1-mono.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/key/mockups-b/key-b-s04-ci-none-t2-status.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/key/mockups-b/key-b-s04-ci-none-t3-blue.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/key/mockups-b/key-b-s05-prs-t1-mono.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/key/mockups-b/key-b-s05-prs-t2-status.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/key/mockups-b/key-b-s05-prs-t3-blue.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/key/mockups-b/key-b-s06-notifications-t1-mono.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/key/mockups-b/key-b-s06-notifications-t2-status.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/key/mockups-b/key-b-s06-notifications-t3-blue.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/key/mockups-b/key-b-s07-contributions-t1-mono.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/key/mockups-b/key-b-s07-contributions-t2-status.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/key/mockups-b/key-b-s07-contributions-t3-blue.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/key/mockups-b/key-b-s08-alerts-hidden-t1-mono.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/key/mockups-b/key-b-s08-alerts-hidden-t2-status.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/key/mockups-b/key-b-s08-alerts-hidden-t3-blue.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/key/mockups-b/key-b-s09-releases-t1-mono.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/key/mockups-b/key-b-s09-releases-t2-status.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/key/mockups-b/key-b-s09-releases-t3-blue.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/key/mockups-b/key-b-s10-platform-minor-t1-mono.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/key/mockups-b/key-b-s10-platform-minor-t2-status.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/key/mockups-b/key-b-s10-platform-minor-t3-blue.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/key/mockups-b/key-b-s11-budget-t1-mono.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/key/mockups-b/key-b-s11-budget-t2-status.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/key/mockups-b/key-b-s11-budget-t3-blue.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/key/mockups-b/key-b-s12-setup-t1-mono.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/key/mockups-b/key-b-s12-setup-t2-status.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/key/mockups-b/key-b-s12-setup-t3-blue.svg"
+  },
+  {
+    "label": "AK",
+    "file": "design/key/mockups-b/key-b-s13-token-expired-t1-mono.svg"
+  },
+  {
+    "label": "AL",
+    "file": "design/key/mockups-b/key-b-s13-token-expired-t2-status.svg"
+  },
+  {
+    "label": "AM",
+    "file": "design/key/mockups-b/key-b-s13-token-expired-t3-blue.svg"
+  },
+  {
+    "label": "AN",
+    "file": "design/key/mockups-b/key-b-s14-rate-limited-t1-mono.svg"
+  },
+  {
+    "label": "AO",
+    "file": "design/key/mockups-b/key-b-s14-rate-limited-t2-status.svg"
+  },
+  {
+    "label": "AP",
+    "file": "design/key/mockups-b/key-b-s14-rate-limited-t3-blue.svg"
+  },
+  {
+    "label": "AQ",
+    "file": "design/key/mockups-b/key-b-s15-offline-t1-mono.svg"
+  },
+  {
+    "label": "AR",
+    "file": "design/key/mockups-b/key-b-s15-offline-t2-status.svg"
+  },
+  {
+    "label": "AS",
+    "file": "design/key/mockups-b/key-b-s15-offline-t3-blue.svg"
+  },
+  {
+    "label": "AT",
+    "file": "design/key/mockups-b/key-b-s16-private-hidden-t1-mono.svg"
+  },
+  {
+    "label": "AU",
+    "file": "design/key/mockups-b/key-b-s16-private-hidden-t2-status.svg"
+  },
+  {
+    "label": "AV",
+    "file": "design/key/mockups-b/key-b-s16-private-hidden-t3-blue.svg"
+  }
+]
