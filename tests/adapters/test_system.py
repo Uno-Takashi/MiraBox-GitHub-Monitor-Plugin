@@ -1,4 +1,4 @@
-from github_monitor.adapters.system.browser import RecordingBrowser, SystemBrowser
+from github_monitor.adapters.system.browser import FileBrowser, RecordingBrowser, SystemBrowser
 from github_monitor.adapters.system.clock import SystemClock
 
 
@@ -17,3 +17,11 @@ def test_browser_opens_only_https():
 def test_clock():
     c = SystemClock()
     assert c.time() > 1_700_000_000 and c.monotonic() > 0
+
+
+def test_file_browser(tmp_path):
+    f = tmp_path / "opened.txt"
+    b = FileBrowser(str(f))
+    b.open("https://a")
+    b.open("https://b")
+    assert f.read_text(encoding="utf-8").splitlines() == ["https://a", "https://b"]

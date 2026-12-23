@@ -47,6 +47,8 @@ def test_simulated_services(logged):
     s = plugin_main.build_services({"GITHUB_MONITOR_SIMULATOR": "1"})
     assert isinstance(s.github, SimulatedGitHub) and isinstance(s.store, MemoryStore)
     assert isinstance(s.browser, RecordingBrowser) and s.store.load()[0]
+    pages = plugin_main.build_services({"GITHUB_MONITOR_SIMULATOR": "1", "GITHUB_MONITOR_OPEN_LOG": "x.txt"})
+    assert type(pages.browser).__name__ == "FileBrowser"
     setup = plugin_main.build_services({"GITHUB_MONITOR_SIMULATOR": "setup"})
     assert setup.store.load() == (None, "")
     with pytest.raises(ValueError):

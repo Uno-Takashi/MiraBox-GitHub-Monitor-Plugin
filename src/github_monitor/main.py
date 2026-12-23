@@ -32,13 +32,14 @@ from .adapters.streamdock.actions import action_factory
 from .adapters.streamdock.runtime.logger import Logger
 from .adapters.streamdock.runtime.plugin import Plugin
 from .adapters.streamdock.services import Services
-from .adapters.system.browser import RecordingBrowser, SystemBrowser
+from .adapters.system.browser import FileBrowser, RecordingBrowser, SystemBrowser
 from .adapters.system.clock import SystemClock
 from .application.feeds import Feeds
 from .application.monitor import PollerRegistry, start_thread
 from .domain.budget import slowdown
 
 SIMULATOR_ENV = "GITHUB_MONITOR_SIMULATOR"
+OPEN_LOG_ENV = "GITHUB_MONITOR_OPEN_LOG"  # tests: write the pages a press opens to this file instead
 
 
 class _CachedStore:
@@ -78,6 +79,8 @@ def build_services(environ: Mapping[str, str] | None = None) -> Services:
         transport = Transport(lambda: store.load()[0])
         github, status_page = GitHubGateway(transport), StatusPageClient(transport)
         browser = SystemBrowser()
+    if environ.get(OPEN_LOG_ENV):
+        browser = FileBrowser(environ[OPEN_LOG_ENV])
     registry = PollerRegistry(
         clock, start_thread, Logger, budget_factor=lambda: slowdown(github.account_state().budgets)
     )
