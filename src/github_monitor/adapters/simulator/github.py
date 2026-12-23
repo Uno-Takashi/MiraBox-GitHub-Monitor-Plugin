@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC, datetime, timedelta
 
 from ...application.ports import AccountState, Viewer
 from ...domain import alerts as alerts_domain
@@ -137,15 +138,20 @@ class SimulatedGitHub:
 
     def contributions(self) -> list[list[Day]]:
         self._check()
+        today = datetime.fromtimestamp(self._clock(), tz=UTC).date()
+        sunday = today - timedelta(days=(today.weekday() + 1) % 7)  # the current week starts on Sunday
         weeks = []
         for w in range(53):
+            start = sunday - timedelta(weeks=52 - w)
             days = []
             for d in range(7):
+                date = start + timedelta(days=d)
+                if date > today:
+                    break
                 n = (w * 7 + d) * 37 % 11
                 count = 0 if n < 3 else n - 2
-                days.append(Day(f"week{w:02d}-{d}", count, min(4, (count + 1) // 2), d))
+                days.append(Day(date.isoformat(), count, min(4, (count + 1) // 2), d))
             weeks.append(days)
-        weeks[-1] = weeks[-1][:3]  # the current week so far
         return weeks
 
     def release(self, full_name: str, latest: bool) -> ReleaseInfo | None:

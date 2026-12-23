@@ -31,7 +31,7 @@ def test_the_normal_scenario_covers_every_reading():
     assert al[f"{LOGIN}/cli-tool"] is None and al[f"{LOGIN}/my-plugin"].counts["critical"] == 1
     assert al[f"{LOGIN}/dotfiles"].counts == {}
     weeks = g.contributions()
-    assert len(weeks) == 53 and len(weeks[-1]) == 3
+    assert len(weeks) == 53 and weeks[-1][-1].date == "2027-01-15" and weeks[-1][0].weekday == 0
     assert g.release(f"{LOGIN}/my-plugin", True).assets and len(g.release(f"{LOGIN}/my-plugin", False).assets) == 3
     assert g.release(f"{LOGIN}/notes", True) is None
     assert {b.resource for b in g.rate_limit()} == {"core", "graphql"}
