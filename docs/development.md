@@ -8,6 +8,11 @@ uv run pytest -q                 # tests with branch coverage (fails under 90 %)
 uv run ruff check . && uv run ruff format --check .
 ```
 
+On a PC with network-filtering software that inspects local traffic (seen on Windows), a few of the
+tests that talk to the local fake GitHub server may fail with `Offline: network: ConnectionResetError`, different ones
+on every run: the standard library alone sees the same resets on such a PC. CI's runners do not have that software.
+The comparison of `docs/images` runs on Linux only (Pillow draws text slightly differently on Windows and macOS).
+
 Tests never reach github.com or githubstatus.com: they use a local fake GitHub server (`tests/fakes/github_server.py`),
 an in-memory GitHub (`tests/application/github_fake.py`), the simulated GitHub and a fake Stream Dock. Every subprocess
 test sets `PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring`, so no test touches your credential store.

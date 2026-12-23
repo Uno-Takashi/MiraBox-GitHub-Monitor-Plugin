@@ -96,4 +96,7 @@ domain  <-  application  <-  adapters  <-  composition root (main.py)
 - Stream Dock must be quit before replacing `GitHubMonitor.exe`, and reads the manifest only at start-up.
 - The packaged Windows plugin has no console; logs go to `logs/plugin.log` next to the executable
   (`GITHUB_MONITOR_LOG_DIR` moves them).
+- `docs/images` is compared byte for byte on Linux only (Pillow's text differs by platform). On a Windows PC with
+  network-filtering software, loopback HTTP tests may fail at random with `ConnectionResetError`; CI is the
+  reference.
 - `setImage` has no state field: the actions resend the whole picture when anything changes and skip identical ones.
