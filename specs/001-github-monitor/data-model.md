@@ -94,7 +94,7 @@ ASCII text only.
 | setup | no token | a token is connected, or one is found (looked for every 60 s, no request) | SET UP, key glyph in warn |
 | token | 401 from GitHub | a new token is connected | TOKEN, key glyph in fail; polling stops |
 | ok | a read succeeded | | the value (passing / failing / running / no-ci; counts) |
-| rate-limited | 403 or 429 with no budget left, or an answer with nothing left | `x-ratelimit-reset` (or `retry-after`) passed, at least 60 s and at most an hour by this computer's clock, and a read succeeds | last value faded, RATE LIMIT hh:mm |
+| rate-limited | 403 or 429 with no budget left, or an answer with nothing left | `retry-after` passed (at least 60 s, no upper cap) or `x-ratelimit-reset` passed (at least 60 s and at most an hour by this computer's clock), and a read succeeds | last value faded, RATE LIMIT hh:mm |
 | offline | a network error or a 5xx | a read succeeds (back-off 30 s doubling to 15 min) | last value faded, OFFLINE |
 | no-access | 404, or 403 without a rate limit | settings change | "no access" |
 | not-configured | an action needs a repository and has none | a repository is chosen | "choose a repository" |

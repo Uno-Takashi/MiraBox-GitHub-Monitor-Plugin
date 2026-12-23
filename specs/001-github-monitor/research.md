@@ -228,12 +228,16 @@ No probe used a fine-grained token: none exists for this plugin yet (creating on
 
 - Verified on the real service: every endpoint above with a classic token; 304s are free; GraphQL costs and
   timings; counting notifications through the `Link` header; the calendar's time zone.
-- Verified with fakes (2026-12-23, 511 tests, 98 % branch coverage): every request shape against a local fake
+- Verified with fakes (2026-12-23, 518 tests, 98 % branch coverage): every request shape against a local fake
   GitHub server built from the documented and probed shapes; the request gate; the token only in API requests and
   nowhere in messages, logs or pictures; private names hidden; the whole plugin (`main.py`) between a fake Stream
   Dock and the fake server; the skill's `fake-streamdock.mjs` run on the simulated GitHub (every action, exact sizes).
 - Verified locally only on Linux (not a release target): a PyInstaller one-file build of `main.spec` passed
-  `scripts/exe_smoke.py` (keyring with the fail-only backend, certifi and Pillow bundled). The Windows and macOS
+  `scripts/exe_smoke.py` (keyring with the fail-only backend, certifi and Pillow bundled). The first CI builds failed
+  at the licence step on a namespace package (`jaraco`, listed without a file); fixed, and setuptools (pulled in only
+  through version-guarded imports for older Pythons) is left out of the binary; on Linux the step now reports only
+  the system libraries Linux builds link (libgcc, libstdc++, zlib), which do not concern the Windows and macOS
+  builds. The Windows and macOS
   builds, their smoke tests and their licence texts are left to CI (`build.yml`); not run yet (nothing is pushed).
 - Not verified: the same calls with a **fine-grained** token (especially GraphQL `statusCheckRollup`, GraphQL
   search, `vulnerabilityAlerts` and private contributions); the plugin on the N4 Pro E (task T073, with the user);

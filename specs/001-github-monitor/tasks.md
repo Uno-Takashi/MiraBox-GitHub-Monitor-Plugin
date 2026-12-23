@@ -3,7 +3,7 @@
 **Input**: [spec.md](./spec.md), [plan.md](./plan.md), [research.md](./research.md), [data-model.md](./data-model.md),
 [contracts/](./contracts/), [design.md](./design.md), [quickstart.md](./quickstart.md)
 
-**Status (2026-12-23)**: T001-T071 and T075-T090 done (511 tests, 98 % branch coverage, ruff clean); T072-T074 need the
+**Status (2026-12-23)**: T001-T071 and T075-T094 done (518 tests, 98 % branch coverage, ruff clean); T072-T074 need the
 user.
 
 **Tests**: required (constitution principle IV, FR-024): in every phase the test tasks come first and must fail
@@ -155,6 +155,13 @@ Added after the independent review of pull request #1; tests first, each failing
 - [x] T088 Pollers in SET UP look for a token every 60 s without any request (`application/monitor.py`)
 - [x] T089 The token's expiry is cleared only by an answer of `GET /user` without the header (other endpoints are not relied on to send it); to confirm on the real service in T073
 - [x] T090 Documents: plan (allowed base URLs), test counts, constitution 1.1.0
+
+### Third review and the first CI builds (2026-12-23)
+
+- [x] T091 Licence step: namespace packages (a PYMODULE whose source is "-", such as `jaraco`) bundle no file and are skipped; an unowned file is named with its table-of-contents entry; setuptools (pulled in only through version-guarded imports that never run on Python 3.12) is excluded from the build (`scripts/licenses.py`, `main.spec`)
+- [x] T092 [US11] A poller's refresh (token change, wake from sleep) drops a read still running, so the old token's 401 cannot leave a key on TOKEN (`application/monitor.py`)
+- [x] T093 [US11] `retry-after` is obeyed as given (at least 60 s, no upper cap); only `x-ratelimit-reset` is clamped (`transport.py`)
+- [x] T094 The transport's generation is read before the token and carried to what is learnt from the answer (`/rate_limit` budgets, the GraphQL rate-limit block) (`transport.py`, `gateway.py`)
 
 ## Dependencies & Execution Order
 
