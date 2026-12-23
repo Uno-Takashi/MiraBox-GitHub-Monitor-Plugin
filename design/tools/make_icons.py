@@ -126,14 +126,20 @@ def outline():
         for c, level in enumerate(row):
             x, y = 17 + c * 30, 17 + r * 30
             if level == 0:
-                cells_main.append(f'<rect x="{x + 7}" y="{y + 7}" width="6" height="6" fill="currentColor" stroke="none"/>')
+                cells_main.append(
+                    f'<rect x="{x + 7}" y="{y + 7}" width="6" height="6" fill="currentColor" stroke="none"/>'
+                )
             elif level == 1:
                 cells_main.append(f'<rect x="{x + 3}" y="{y + 3}" width="14" height="14"/>')
             else:
                 cells_accent.append(f'<rect x="{x}" y="{y}" width="20" height="20"/>')
     icons["contributions"] = (
-        f"{g}\n  " + "\n  ".join(cells_main) + f"\n{e}\n"
-        + '<g class="accent" fill="currentColor">' + "".join(cells_accent) + "</g>"
+        f"{g}\n  "
+        + "\n  ".join(cells_main)
+        + f"\n{e}\n"
+        + '<g class="accent" fill="currentColor">'
+        + "".join(cells_accent)
+        + "</g>"
     )
     return icons
 
@@ -193,10 +199,16 @@ def rounded():
             if level == 3:
                 cells_accent.append(f'<rect x="{x}" y="{y}" width="22" height="22" rx="6"/>')
             else:
-                cells_main.append(f'<rect x="{x}" y="{y}" width="22" height="22" rx="6" fill-opacity="{opacity[level]}"/>')
+                cells_main.append(
+                    f'<rect x="{x}" y="{y}" width="22" height="22" rx="6" fill-opacity="{opacity[level]}"/>'
+                )
     icons["contributions"] = (
-        '<g fill="currentColor">' + "".join(cells_main) + "</g>\n"
-        + '<g class="accent" fill="currentColor">' + "".join(cells_accent) + "</g>"
+        '<g fill="currentColor">'
+        + "".join(cells_main)
+        + "</g>\n"
+        + '<g class="accent" fill="currentColor">'
+        + "".join(cells_accent)
+        + "</g>"
     )
     return icons
 
@@ -204,7 +216,9 @@ def rounded():
 # ------------------------------------------------------------------------------------------------- filled
 def filled():
     icons = {}
-    icons["plugin"] = """<path d="M16 72 H34 L46 44 L60 100 L70 72 H78 M114 72 H128" fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="round"/>
+    icons[
+        "plugin"
+    ] = """<path d="M16 72 H34 L46 44 L60 100 L70 72 H78 M114 72 H128" fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="round"/>
 <circle class="accent" fill="currentColor" cx="96" cy="72" r="19"/>"""
     disc = circle_path(72, 72, 56)
     check = poly(thick_polyline([(45, 73), (63, 91), (99, 55)], 16))
@@ -228,10 +242,14 @@ def filled():
 </g>
 <circle class="accent" fill="currentColor" cx="108" cy="32" r="13"/>"""
     tag = "M22 22 H70 L124 76 L76 124 L22 70 Z"
-    icons["releases"] = f'<path class="accent" fill="currentColor" fill-rule="evenodd" d="{tag} {circle_path(48, 48, 10)}"/>'
+    icons["releases"] = (
+        f'<path class="accent" fill="currentColor" fill-rule="evenodd" d="{tag} {circle_path(48, 48, 10)}"/>'
+    )
     shield = "M72 16 L118 31 V68 C118 97 99 116 72 128 C45 116 26 97 26 68 V31 Z"
     bar = poly([(65, 44), (79, 44), (77, 82), (67, 82)])
-    icons["alerts"] = f'<path class="accent" fill="currentColor" fill-rule="evenodd" d="{shield} {bar} {circle_path(72, 99, 8)}"/>'
+    icons["alerts"] = (
+        f'<path class="accent" fill="currentColor" fill-rule="evenodd" d="{shield} {bar} {circle_path(72, 99, 8)}"/>'
+    )
     sizes = {0: 8, 1: 14, 2: 20, 3: 26}
     main, accent = [], []
     for r, row in enumerate(CONTRIB4):
@@ -241,7 +259,12 @@ def filled():
             rect = f'<rect x="{f(cx - s / 2)}" y="{f(cy - s / 2)}" width="{s}" height="{s}"/>'
             (accent if level == 3 else main).append(rect)
     icons["contributions"] = (
-        '<g fill="currentColor">' + "".join(main) + "</g>\n" + '<g class="accent" fill="currentColor">' + "".join(accent) + "</g>"
+        '<g fill="currentColor">'
+        + "".join(main)
+        + "</g>\n"
+        + '<g class="accent" fill="currentColor">'
+        + "".join(accent)
+        + "</g>"
     )
     return icons
 
@@ -351,7 +374,9 @@ def pixel_rects(grid: str, origin=12, unit=12):
                 start = c
                 while c < len(row) and row[c] == ch:
                     c += 1
-                out[ch].append(f'<rect x="{origin + start * unit}" y="{origin + r * unit}" width="{(c - start) * unit}" height="{unit}"/>')
+                out[ch].append(
+                    f'<rect x="{origin + start * unit}" y="{origin + r * unit}" width="{(c - start) * unit}" height="{unit}"/>'
+                )
             else:
                 c += 1
     return out
@@ -377,7 +402,13 @@ def pixel():
                 main.append(f'<rect x="{x}" y="{y}" width="12" height="12"/>')
             else:
                 accent.append(f'<rect x="{x}" y="{y}" width="12" height="12"/>')
-    icons["contributions"] = '<g fill="currentColor">' + "".join(main) + '</g>\n<g class="accent" fill="currentColor">' + "".join(accent) + "</g>"
+    icons["contributions"] = (
+        '<g fill="currentColor">'
+        + "".join(main)
+        + '</g>\n<g class="accent" fill="currentColor">'
+        + "".join(accent)
+        + "</g>"
+    )
     return icons
 
 

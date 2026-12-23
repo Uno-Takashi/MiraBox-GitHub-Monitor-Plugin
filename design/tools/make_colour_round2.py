@@ -23,7 +23,11 @@ OUT = Path("design/colour")
 KEYS = ["plugin", "ci-pass", "ci-fail", "ci-running", "prs", "notifications", "releases", "alerts", "contributions"]
 
 NEUTRAL = ("#60a5fa", "#a78bfa")
-CI_NEUTRAL = {"ci-pass": ("#34d399", "#4ade80"), "ci-fail": ("#ef4444", "#f43f5e"), "ci-running": ("#f5a623", "#facc15")}
+CI_NEUTRAL = {
+    "ci-pass": ("#34d399", "#4ade80"),
+    "ci-fail": ("#ef4444", "#f43f5e"),
+    "ci-running": ("#f5a623", "#facc15"),
+}
 # Fluorescent palettes: (accent = the main lines, accent2 = the accent parts). Filled CI badges are accent parts.
 CM = ("#00f0ff", "#ff2bd6")
 CI_CM = {"ci-pass": ("#00f0ff", "#39ff88"), "ci-fail": ("#00f0ff", "#ff2b5e"), "ci-running": ("#00f0ff", "#ffd60a")}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>GitHub Monitor</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+
+<body>
+  <div class="account">
+    <div class="row">
+      <label for="token">Token</label>
+      <input type="password" id="token" autocomplete="off" spellcheck="false" placeholder="github_pat_..." />
+      <button type="button" id="connect" class="connect-button">Connect</button>
+    </div>
+    <p class="status" id="account-line">Checking...</p>
+    <p class="status" id="account-error" hidden></p>
+    <div class="row" id="disconnect-row" hidden>
+      <label></label>
+      <button type="button" id="disconnect" class="connect-button">Remove the token</button>
+    </div>
+  </div>
+
+  <div class="row" data-for="ci releases alerts counts">
+    <label for="repo">Repository</label>
+    <select id="repo" data-setting="repo" data-default=""></select>
+    <button type="button" id="reload" title="Read the repository list again">&#x21bb;</button>
+  </div>
+  <div class="row" data-for="ci">
+    <label for="branch">Branch</label>
+    <input type="text" id="branch" data-setting="branch" data-default="" placeholder="the default branch" />
+  </div>
+  <div class="row" data-for="ci">
+    <label for="workflow">Workflow</label>
+    <input type="text" id="workflow" data-setting="workflow" data-default="" placeholder="all, or a file such as test.yml" />
+  </div>
+  <div class="row" data-for="counts">
+    <label for="mode-counts">Count</label>
+    <select id="mode-counts" data-setting="mode" data-default="review">
+      <option value="review">Pull requests awaiting my review</option>
+      <option value="mine">My open pull requests</option>
+      <option value="dependabot">Dependabot pull requests in my repositories</option>
+      <option value="open">All open pull requests in my repositories</option>
+      <option value="assigned">Issues assigned to me</option>
+      <option value="repo-issues">Open issues of the repository above</option>
+    </select>
+  </div>
+  <div class="row" data-for="queue">
+    <label for="mode-queue">Queue</label>
+    <select id="mode-queue" data-setting="mode" data-default="review">
+      <option value="review">Pull requests awaiting my review</option>
+      <option value="mine">My open pull requests</option>
+    </select>
+  </div>
+  <div class="row" data-for="alerts">
+    <label for="min-severity">At least</label>
+    <select id="min-severity" data-setting="minSeverity" data-default="high">
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+      <option value="critical">Critical</option>
+    </select>
+  </div>
+  <div class="row" data-for="releases">
+    <label for="which">Releases</label>
+    <select id="which" data-setting="which" data-default="latest">
+      <option value="latest">The latest release</option>
+      <option value="all">All releases</option>
+    </select>
+  </div>
+  <div class="row" data-for="releases">
+    <label for="pattern">Assets</label>
+    <input type="text" id="pattern" data-setting="pattern" data-default="" placeholder="all, or patterns such as *.zip" />
+  </div>
+  <div class="row" data-for="ci releases alerts counts">
+    <label for="alias">Alias</label>
+    <input type="text" id="alias" data-setting="alias" data-default="" maxlength="24" placeholder="shown instead of the name" />
+  </div>
+  <div class="row" data-for="repos queue">
+    <label for="aliases">Aliases</label>
+    <textarea id="aliases" data-setting="aliases" data-default="" placeholder="owner/name = alias (one per line)"></textarea>
+  </div>
+  <div class="row" data-for="overview repos alerts">
+    <label>Leave out</label>
+    <div class="checks" id="exclude"></div>
+  </div>
+  <div class="row" data-for="ci releases alerts counts repos queue">
+    <label for="show-private">Private</label>
+    <select id="show-private" data-setting="showPrivate" data-default="false">
+      <option value="false">Hide private repository names</option>
+      <option value="true">Show private repository names</option>
+    </select>
+  </div>
+  <div class="row" data-for="queue">
+    <label for="show-titles">Titles</label>
+    <select id="show-titles" data-setting="showTitles" data-default="false">
+      <option value="false">Hide pull request titles</option>
+      <option value="true">Show pull request titles</option>
+    </select>
+  </div>
+  <div class="row" data-for="alerts">
+    <label for="show-counts">Number</label>
+    <select id="show-counts" data-setting="showCounts" data-default="false">
+      <option value="false">Hide the number of alerts</option>
+      <option value="true">Show the number of alerts</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="theme">Theme</label>
+    <select id="theme" data-setting="theme" data-default="mono">
+      <option value="mono">White (like Stream Dock)</option>
+      <option value="neon">Neon blue</option>
+      <option value="status">White, states in colour</option>
+    </select>
+  </div>
+  <div class="help">
+    <p id="help-text"></p>
+    <p>Unofficial: not affiliated with GitHub or MiraBox. The plugin only reads; the token stays in your system's
+      credential store.</p>
+  </div>
+  <script src="pi.js"></script>
+</body>
+
+</html>
