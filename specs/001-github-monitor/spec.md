@@ -215,8 +215,8 @@ critical are counted.
 
 1. **Given** "show alert counts" is off (the default: open alerts are sensitive on camera), **When** the key is
    visible, **Then** it shows the worst severity and "alerts" without the number.
-2. **Given** a repository where code scanning is not set up, **When** alerts are counted, **Then** it is counted as
-   "not available", not as zero failures.
+2. **Given** a repository whose Dependabot alerts the token cannot read (alerts off, or no permission), **When**
+   alerts are counted, **Then** it is counted as "not available" ("n/a"), not as zero.
 
 ---
 
@@ -380,7 +380,7 @@ Quality and labelling
 
 - **Action instance**: one placed key or knob (its context), its action type and its settings.
 - **Settings**: per action: repository or repositories, workflow, branch, mode, minimum severity, asset pattern,
-  alias, theme, "show private names", "show titles", interval preset.
+  alias, aliases, exclusions, theme, "show private names", "show titles", "show alert counts".
 - **Account connection**: whether a token is stored, the account it belongs to, its expiry and its state
   (working, invalid, expired, revoked).
 - **Repository**: owner, name, visibility, archived flag, whether it uses GitHub Actions, whether the user

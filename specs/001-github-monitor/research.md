@@ -280,5 +280,38 @@ Open technical questions for the plan (no user decision needed):
 
 ## Plan decisions
 
-None yet: `speckit-plan` (step 5 of the skill) adds them here as Decision / Rationale / Alternatives considered,
-for example the HTTP client, the credential store library, the polling intervals and the image renderer.
+Added by the plan (2026-12-23), each as Decision / Rationale / Alternatives considered.
+
+1. **HTTP client**: the standard library's `urllib.request` with an `ssl` context from certifi. Rationale: a few
+   GET/POST calls with headers need no dependency; certifi gives the frozen macOS binary its TLS roots (the
+   feasibility risk). Alternatives: requests or httpx (more dependencies and licences to ship), truststore (the OS
+   store; kept in mind for corporate proxies).
+2. **Credential store**: keyring 25 (Windows Credential Manager, macOS Keychain) behind a `TokenStore` port, with
+   the lookup order environment -> keyring -> `credentials.env`. Rationale: research; tests use an in-memory store
+   and subprocesses run with `PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring`. Alternatives: Stream Dock
+   global settings (plain text, upstream-only), a file only (plain text).
+3. **Opening pages**: Python's `webbrowser` from the plugin process, behind a `Browser` port. Rationale: works on
+   Windows and macOS for the signed-in user; Stream Dock's `openUrl` is upstream-only. Alternative: `openUrl`
+   (to verify on the device later).
+4. **Alerts through GraphQL only**: `vulnerabilityAlerts(states: OPEN)` severities per repository, for one
+   repository or the automatic set. Rationale: one query instead of paging REST alerts per repository; one fewer
+   REST path in the allow-list. Alternative: REST `dependabot/alerts` (cursor paging per repository).
+5. **"Uses GitHub Actions"**: `GET /repos/{owner}/{repo}/actions/workflows?per_page=1` (`total_count > 0`) with an
+   ETag, refreshed with the repository list every 30 minutes. Rationale: one cheap, mostly free (304) request per
+   repository. Alternative: a GraphQL check for a `.github/workflows` folder (does not see disabled workflows the
+   same way; more complex).
+6. **CI rule**: runs of the newest commit that has counted runs; `failure`, `timed_out`, `startup_failure` and
+   `action_required` fail; queued or in-progress runs make it "running"; `cancelled`, `skipped`, `neutral` and
+   `stale` are ignored; failure beats running beats success. Rationale: the feasibility probe (a skipped helper
+   run was the newest); a cancelled run is usually superseded. Alternative: the newest run alone (misleading).
+7. **Pollers**: one per data key (`plan.md`), shared by every control, at the fastest interval asked for, stopped
+   when nobody follows; one process-wide request lock; back-off 30 s doubling to 15 min; intervals tripled below
+   20 % of a budget. Rationale: constitution principle VI. Alternative: one poller per control (System Monitor's
+   pattern before its registry; wastes budget).
+8. **Pictures**: Pillow, drawn at 4x and scaled down; the symbols are the exported glyph masks
+   (`static/img/glyph-*.png`) tinted with the theme's state colour, with a blurred copy under them for the neon
+   glow. Rationale: matches the approved mockups exactly and keeps one source (`design/final/`). Alternative:
+   drawing every symbol again in Pillow (two sources to keep in step).
+9. **Scope of the code**: the plugin only; no command line or library facade (not in the spec). The simulated
+   GitHub (`GITHUB_MONITOR_SIMULATOR=1`) serves the fake Stream Dock runs, the frozen binary's smoke test and the
+   README screenshots.
