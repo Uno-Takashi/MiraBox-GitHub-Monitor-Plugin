@@ -497,6 +497,8 @@ def collect(
     extensions: set[str] = set()
     missing: list[str] = []
     for name, source, kind in entries:
+        if kind == "PYMODULE" and source == "-":
+            continue  # a namespace package (no __init__.py): no file is bundled; its modules are traced one by one
         path = norm(source)
         file = name.replace("\\", "/").rsplit("/", 1)[-1]
         dist = owner_of(path, kind, owner, dirs)
@@ -517,7 +519,7 @@ def collect(
         elif dist is None and any(within(path, o) for o in own):
             continue  # this project's own code (LICENSE) and PyInstaller's build products
         elif kind != "BINARY" and kind != "EXTENSION":
-            missing.append(f"{source}: a bundled file that no installed distribution owns")
+            missing.append(f"{name} ({source}): a bundled file that no installed distribution owns")
         else:
             try:
                 component = native_component(Path(source))

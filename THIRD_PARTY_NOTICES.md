@@ -57,6 +57,7 @@ the binaries leave out the Universal C run-time, which ships with Windows 10 and
 |---|---|---|---|
 | Python 3.12 (interpreter and standard library) | Python Software Foundation License 2.0 | all | <https://www.python.org/> |
 | PyInstaller bootloader | GPL-2.0 with the bootloader exception (the built programs may use any licence) | all | <https://github.com/pyinstaller/pyinstaller> |
+| pyinstaller-hooks-contrib (run-time hooks bundled in the binary) | Apache-2.0 (its run-time hooks; its other hooks run only at build time) | all | <https://github.com/pyinstaller/pyinstaller-hooks-contrib> |
 | OpenSSL 3 (Windows: `libssl`, `libcrypto`; elsewhere inside Python's `ssl` / `hashlib` modules) | Apache-2.0 | all | <https://www.openssl.org/> |
 | libffi (for `ctypes`) | MIT | all | <https://github.com/libffi/libffi> |
 | Microsoft Visual C++ runtime (`VCRUNTIME140.dll`; Windows) | Microsoft Visual C++ Redistributable licence | Windows | <https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist> |

@@ -36,7 +36,10 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['tkinter'],
+    # setuptools is pulled in only through version-guarded imports that never run on Python 3.12 (jaraco.context's
+    # `backports.tarfile`, keyring's `importlib_metadata`), which PyInstaller resolves to setuptools' vendored copies:
+    # leave it out (and with it packaging and its run-time hook).
+    excludes=['tkinter', 'setuptools', 'pkg_resources', '_distutils_hack'],
     noarchive=False,
     optimize=0,
 )

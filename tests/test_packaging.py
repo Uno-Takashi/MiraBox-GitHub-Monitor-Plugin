@@ -167,7 +167,7 @@ def test_the_spec(monkeypatch, platform):
     backend = "keyring.backends.Windows" if platform == "win32" else "keyring.backends.macOS"
     assert backend in hidden
     assert calls["exe"]["name"] == "GitHubMonitor" and calls["exe"]["console"] == (platform != "win32")
-    assert calls["analysis"]["excludes"] == ["tkinter"]
+    assert calls["analysis"]["excludes"] == ["tkinter", "setuptools", "pkg_resources", "_distutils_hack"]
     names = [b[0] for b in calls["binaries"]]
     assert names == (["ok.dll"] if platform == "win32" else [b[0] for b in ucrt])
 

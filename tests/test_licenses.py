@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import certifi
+import jaraco.context as jaraco_context
 import keyring
 import PIL
 import pytest
@@ -434,3 +435,24 @@ def test_the_real_macos_build_of_ci_with_uvs_cpython_3_12_16(tmp_path):
     build = real_build(tmp_path, "python-files-macos-cpython-3.12.16.txt")
     found = by_name(licenses.collect([build], windows=False, builtins=("_abc", "posix", "sys")))
     assert set(found) == PYTHON_PARTS
+
+
+def test_namespace_packages_bundle_no_file(tmp_path):
+    """PyInstaller lists a namespace package (jaraco, setuptools' vendored ones) as a PYMODULE whose source is "-":
+    there is no file to trace, so it needs no licence of its own (its modules are traced one by one)."""
+    build = write_tocs(
+        tmp_path / "build",
+        modules=[("jaraco", "-"), ("jaraco.context", Path(jaraco_context.__file__)), ("json", Path(json.__file__))],
+    )
+    found = by_name(licenses.collect([build]))
+    assert "jaraco-context" in found or "jaraco.context" in found
+
+
+def test_an_unowned_file_is_named_with_its_entry(tmp_path):
+    stray = tmp_path / "elsewhere" / "stray.py"
+    stray.parent.mkdir()
+    stray.write_text("x = 1\n", encoding="utf-8")
+    build = write_tocs(tmp_path / "build", modules=[("stray", stray), ("json", Path(json.__file__))])
+    with pytest.raises(licenses.MissingLicence) as info:
+        licenses.collect([build])
+    assert f"stray ({stray})" in str(info.value) or f"stray ({licenses.norm(stray)})" in str(info.value)
