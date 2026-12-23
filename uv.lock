@@ -145,19 +145,19 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "certifi", specifier = ">=2024.8" },
-    { name = "keyring", specifier = ">=25" },
-    { name = "pillow", specifier = ">=11" },
-    { name = "websocket-client", specifier = ">=1.8" },
+    { name = "certifi", specifier = ">=2026.11.20" },
+    { name = "keyring", specifier = ">=25.7" },
+    { name = "pillow", specifier = ">=13" },
+    { name = "websocket-client", specifier = ">=1.9.2" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "pyinstaller", specifier = ">=6.10" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-cov", specifier = ">=6" },
-    { name = "ruff", specifier = ">=0.8" },
-    { name = "websockets", specifier = ">=13" },
+    { name = "pyinstaller", specifier = ">=6.22.3" },
+    { name = "pytest", specifier = ">=9.2" },
+    { name = "pytest-cov", specifier = ">=7.1" },
+    { name = "ruff", specifier = ">=0.17.8" },
+    { name = "websockets", specifier = ">=17.4" },
 ]
 
 [[package]]

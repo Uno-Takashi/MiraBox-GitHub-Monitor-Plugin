@@ -452,3 +452,19 @@ def test_unknown_uuids_are_not_created():
     w = World()
     assert w.create("com.other.plugin.ci", "c", {}, w.plugin) is None
     assert w.create("com.unotakashi.githubmonitor.nope", "c", {}, w.plugin) is None
+
+
+def test_us4_fast_turns_draw_the_final_position_once():
+    from tests.application.fakes import Deferred
+
+    w = World(run_table={"me/a": [run()], "me/b": [run(repo="me/b")]})
+    w.feeds.repositories()
+    k = w.place("repos", controller="Knob")
+    w.tick()
+    w.services.run_in_background = runner = Deferred()
+    before = len(w.images(k))
+    for _ in range(5):
+        k.on_dial_rotate({"ticks": 1})
+    assert len(runner.jobs) == 1 and k.position == 1
+    runner.run_all()
+    assert len(w.images(k)) == before + 1 and k.picture().position == "2/2"

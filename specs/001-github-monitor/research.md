@@ -222,11 +222,39 @@ No probe used a fine-grained token: none exists for this plugin yet (creating on
 
 - Verified on the real service: every endpoint above with a classic token; 304s are free; GraphQL costs and
   timings; counting notifications through the `Link` header; the calendar's time zone.
-- Verified only in CI or with fakes: nothing yet (no code).
+- Verified with fakes (2026-12-23, 472 tests, 98 % branch coverage): every request shape against a local fake
+  GitHub server built from the documented and probed shapes; the request gate; the token only in API requests and
+  nowhere in messages, logs or pictures; private names hidden; the whole plugin (`main.py`) between a fake Stream
+  Dock and the fake server; the skill's `fake-streamdock.mjs` run on the simulated GitHub (every action, exact sizes).
+- Verified locally only on Linux (not a release target): a PyInstaller one-file build of `main.spec` passed
+  `scripts/exe_smoke.py` (keyring with the fail-only backend, certifi and Pillow bundled). The Windows and macOS
+  builds, their smoke tests and their licence texts are left to CI (`build.yml`); not run yet (nothing is pushed).
 - Not verified: the same calls with a **fine-grained** token (especially GraphQL `statusCheckRollup`, GraphQL
-  search and private contributions); the GitHub App device flow (no app registered); `keyring` inside a
-  PyInstaller build on Windows and macOS; macOS TLS roots; `openUrl`, `touchTap` and `systemDidWakeUp` on the
-  device (upstream-only).
+  search, `vulnerabilityAlerts` and private contributions); the plugin on the N4 Pro E (task T073, with the user);
+  the GitHub App device flow (no app registered); `keyring` against the real Windows Credential Manager and macOS
+  Keychain inside the frozen binaries; macOS altogether; `touchTap` on the device (upstream-only). Pages open with
+  Python's `webbrowser` (no upstream-only `openUrl`); a wake from sleep is detected from the wall clock (no
+  upstream-only `systemDidWakeUp`).
+
+## Tool and dependency versions (checked 2026-12-23)
+
+The user asked for the latest versions of every dependency. Checked on 2026-12-23 with read-only requests:
+
+- Python **3.12.16**: the newest 3.12 patch uv offers (`uv python list 3.12`). The project stays on 3.12, like its
+  sibling plugins and the Stream Dock skill's default stack (one interpreter for the whole family of plugins, CI's
+  recorded file lists in `tests/data`, and PyInstaller and keyring builds proven there); a newer minor is for a
+  later maintenance run, when its support has settled.
+- uv **0.14.0** (the latest release of astral-sh/uv; CI's setup-uv installs the latest).
+- Python packages, the newest releases inside the `exclude-newer = "1 day"` cooldown (`uv lock`; lower bounds in
+  `pyproject.toml` raised to them): Pillow 13.0.0, websocket-client 1.9.2, keyring 25.7.0, certifi 2026.11.20,
+  PyInstaller 6.22.3, pytest 9.2.0, pytest-cov 7.1.0, ruff 0.17.8, websockets 17.4.
+- GitHub Actions, each pinned to the commit of its latest release: actions/checkout v7.0.1, astral-sh/setup-uv
+  v10.4.2, actions/upload-artifact v7.0.2, actions/download-artifact v8.0.2, actions/attest-build-provenance v4.2.2,
+  py-cov-action/python-coverage-comment-action v4.7 (`gh api repos/<owner>/<repo>/releases/latest`, tags resolved to
+  commits).
+- Dev Container: `mcr.microsoft.com/devcontainers/base:ubuntu26.04` (the newest Ubuntu variant, base-ubuntu 3.0.14);
+  features common-utils 2.7.2, git 1.3.8, github-cli 1.1.3, node 2.1.2, va-h uv 1.1.4, Claude Code 1.0.5, rtk 1.0.0
+  (the latest of each; `devcontainer-lock.json`).
 
 ## Risks and safety rules
 

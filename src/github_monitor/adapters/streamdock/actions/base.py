@@ -67,6 +67,8 @@ class GitHubAction(Action):
         self._followed: tuple | None = None
         self._image: str | None = None
         self._show_lock = threading.Lock()
+        self._pending_lock = threading.Lock()
+        self._draw_pending = False
         self.position = 0
 
     @property
@@ -163,7 +165,22 @@ class GitHubAction(Action):
         length = presenter.list_length(self.kind, self.config, self._current())
         step = -ticks if self.kind == "contributions" else ticks  # turning right shows newer weeks
         self.position = max(0, min(self.position + step, max(0, length - 1)))
-        self.show()
+        self._draw_soon()
+
+    def _draw_soon(self) -> None:
+        """Draw on the task runner; turns that arrive while a draw is waiting only move the position, so a fast spin
+        draws its final position once instead of every step (spec FR-023)."""
+        with self._pending_lock:
+            if self._draw_pending:
+                return
+            self._draw_pending = True
+
+        def job() -> None:
+            with self._pending_lock:
+                self._draw_pending = False
+            self.show()
+
+        self.services.run_in_background(job)
 
     def _press(self, touch: bool) -> None:
         if self.controller == KNOB:

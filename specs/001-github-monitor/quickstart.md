@@ -29,9 +29,17 @@ Expected: the plugin registers; every action sends a picture; every image is 144
 
     uv run --frozen pytest -q tests/e2e
 
-Expected: `main.py` registers with a fake Stream Dock, the CI key turns from running to failing as the fake server's
-runs change, the knob moves through repositories, a press asks the browser port to open the run, and the fake server
-received only requests on the allow-list, with the token only in API requests.
+Expected: `main.py` registers with a fake Stream Dock, every action draws at its exact size, the CI key turns from
+running to failing as the fake server's runs change, the pull request queue knob turns to the second pull request, the
+presses record the run and that pull request (`GITHUB_MONITOR_OPEN_LOG`, no browser), the property inspector gets the
+account and the repositories, and the fake server received only requests on the allow-list, with the token only in API
+requests.
+
+## 4b. The binary's smoke test (the same check CI runs on the Windows and macOS builds)
+
+    uv run --frozen python scripts/exe_smoke.py -- python main.py
+
+Expected: "smoke test passed" for the normal and setup scenarios.
 
 ## 5. On the device (with the user)
 

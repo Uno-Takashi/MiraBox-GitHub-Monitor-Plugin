@@ -13,9 +13,9 @@ details (verified or upstream): the Stream Dock skill's `references/protocol.md`
 | deleteAction | all | context | the same, for good |
 | didReceiveSettings | all | payload.settings | re-subscribe if the followed data changed; redraw |
 | keyUp | key actions | payload.settings | open the action's page in the default browser; without a token the token help (`docs/token.md`); `showAlert` when there is nothing to open |
-| dialRotate | repos, queue, contributions (knob) | payload.ticks | move through the list (weeks for the heatmap), stopping at the ends; redraw |
+| dialRotate | repos, queue, contributions (knob) | payload.ticks | move through the list (weeks for the heatmap), stopping at the ends; redraw once for a burst of turns |
 | dialUp | repos, queue, contributions (knob) | | open the shown item's page |
-| touchTap (upstream) | repos, queue, contributions (knob) | | the same as dialUp |
+| touchTap (upstream) | repos, queue, contributions (knob) | | repos: open the repository itself; the others: the same as dialUp |
 | sendToPlugin | all | payload.request | answer the property inspector (below) |
 
 ## Commands sent

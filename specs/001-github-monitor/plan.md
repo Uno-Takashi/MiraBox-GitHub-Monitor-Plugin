@@ -59,7 +59,7 @@ ASCII text only (Pillow's default font).
 | I. Read-only GitHub, real accounts protected | `domain/gate.py` holds the only allow-list: `GET` on the REST paths of [contracts/github.md](./contracts/github.md), `POST /graphql` with a query document that `gate` checks contains no `mutation` or `subscription`, and `GET` on two githubstatus.com paths. `adapters/github/transport.py` asks the gate before every request; `tests/test_gate_contract.py` compares the gate with the contract. Tests and CI use the fake server or the simulator; the base URLs come from `GITHUB_MONITOR_API_URL` / `GITHUB_MONITOR_STATUS_URL` and must be HTTPS unless the host is 127.0.0.1 or localhost. A press opens a page with the system browser. |
 | II. Credentials stay private | `adapters/credentials/` reads `GITHUB_MONITOR_TOKEN`, then keyring, then `credentials.env` beside the executable; the property inspector sends the token once (`connect`), the plugin verifies it with `GET /user` and saves it to keyring only, and answers with the login and expiry, never the token. The token goes only into the `Authorization` header to the API base; never to githubstatus.com, settings, logs or pictures. A test plants a canary token and scans logs, settings and pictures (SC-003). No other app's store is read. |
 | III. Private by default on camera | `domain/privacy.py` decides every label: a private repository is "private" or its alias unless `showPrivate` is on; titles only with `showTitles`; alert counts only with `showCounts`; the login never on a picture. Logs name pollers by kind and number, never by repository. |
-| IV. Test-first against fakes | `tasks.md` puts every test task before its code; layers have their own tests; the end-to-end test starts `main.py` between a fake Stream Dock and the fake GitHub server; coverage gate 90 % (branch), ruff check and format, `tests/test_architecture.py`, `tests/test_versions.py`, `tests/test_gate_contract.py`. |
+| IV. Test-first against fakes | `tasks.md` puts every test task before its code; layers have their own tests; the end-to-end test starts `main.py` between a fake Stream Dock and the fake GitHub server; coverage gate 90 % (branch), ruff check and format, `tests/test_architecture.py`, `tests/test_versions.py`, `tests/test_gate_contract.py`, `tests/test_privacy.py` (no private name or token on any picture, message or log line). |
 | V. Clean Architecture | `src/github_monitor/{domain,application,adapters}` and the composition root `main.py`; the domain is pure; ports in `application/ports.py`; HTTP runs on poller threads, never on the WebSocket thread; one poller per data key shared by all controls. |
 | VI. A good API citizen | ETags on every REST read; one process-wide request lock; `retry-after`, `x-ratelimit-reset` and `X-Poll-Interval` obeyed; intervals multiplied by 3 below 20 % of a budget; no polling for hidden controls; exponential back-off (to 15 min) after failures; the last value stays, marked stale. |
 | VII. Verified facts only | Response shapes come from the probes in `research.md`; anything not yet tried with a fine-grained token, keyring in a frozen build, macOS and `touchTap` is marked unverified in `research.md` and the README. |
@@ -100,11 +100,12 @@ src/github_monitor/
 │   ├── contributions.py             calendar, streak, heatmap window
 │   ├── alerts.py                    severities, summaries
 │   ├── releases.py                  asset patterns, download sums
+│   ├── pulls.py                     pull requests in the queue, check and review words
 │   ├── status.py                    githubstatus.com indicator
 │   ├── budget.py                    rate budget, slow-down, token expiry
 │   └── text.py                      ages and compact numbers
 ├── application/
-│   ├── ports.py                     GitHub, TokenStore, Browser, Clock, Log, TaskRunner
+│   ├── ports.py                     GitHub, StatusPage, TokenStore, Browser, Clock, Scheduler, Log, TaskRunner
 │   ├── monitor.py                   Poller and PollerRegistry: one poller per data key
 │   ├── feeds.py                     the data keys and their fetches and intervals
 │   └── account.py                   connect / disconnect the token
@@ -115,7 +116,8 @@ src/github_monitor/
     ├── simulator/                   a simulated GitHub with invented data
     ├── system/                      the browser, the clock
     ├── render/                      Pillow pictures from plain view models, themes, glyph masks
-    └── streamdock/                  runtime (from the MiraboxSpace SDK), actions, presenter, settings
+    └── streamdock/                  runtime (from the MiraboxSpace SDK), actions (one GitHubAction for all kinds),
+                                     presenter, settings, inspector (the property inspector's answers), services
 com.unotakashi.githubmonitor.sdPlugin/   manifest.json, propertyInspector/, static/img/
 design/                              icon and mockup sources; design/final -> scripts/export_icons.py
 scripts/                             export_icons.py, screenshots.py, licenses.py, package.py, exe_smoke.py
@@ -133,10 +135,10 @@ library facade in v1 (not in the spec).
 
 | Data key (one poller each) | Request | Interval (visible) | Used by |
 |---|---|---|---|
-| `viewer` | `GET /user` | on connect, then 30 min | budget key, search queries that need the login |
-| `repos` | `GET /user/repos?affiliation=owner&per_page=100&sort=pushed` (pages) + `GET /repos/{o}/{r}/actions/workflows?per_page=1` per repository, all with ETags | 30 min | settings lists, the automatic set |
+| (no poller) | `GET /user` | on connect, and once for the login (cached until the token changes) | the account line, search queries that need the login |
+| (a cache, no poller) | `GET /user/repos?affiliation=owner&per_page=100&sort=pushed` (pages) + `GET /repos/{o}/{r}/actions/workflows?per_page=1` per repository not archived, all with ETags | read again after 30 min, or when the token changes | settings lists, the automatic set, default branches, visibility for the privacy rule |
 | `runs:<repo>:<branch>` | `GET /repos/{o}/{r}/actions/runs?branch=&exclude_pull_requests=true&per_page=20` + ETag | 30 s, 10 s while running | CI status key |
-| `overview` | the same runs request for every repository of the automatic set, ETags | 5 min | CI overview key, repository browser |
+| `overview` | the same runs request for every repository of the automatic set, ETags | 5 min, 1 min while a run is going | CI overview key, repository browser |
 | `repo-counts` | GraphQL: open PRs, issues and Dependabot alerts per owned repository (pages of 50) | 5 min | repository browser |
 | `counts:<mode>` | GraphQL `search(type: ISSUE, first: 0) { issueCount }` | 2 min | counts key |
 | `queue:<mode>` | GraphQL search, 20 pull requests with checks and review decision | 2 min | PR queue knob |

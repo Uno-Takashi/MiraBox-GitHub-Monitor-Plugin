@@ -21,11 +21,12 @@ fails when the two differ. Sources and reasoning: [../research.md](../research.m
 - Headers to the API: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`,
   `X-GitHub-Api-Version: 2022-11-28`, `User-Agent: GitHubMonitor-StreamDock/<version>`, `If-None-Match` when an
   ETag is known. To the status page: `Accept: application/json`, the same User-Agent, no token.
-- One request at a time in the whole process (a lock); timeout 10 s; TLS roots from certifi.
+- One request at a time in the whole process (a lock); timeout 10 s; TLS roots from certifi; redirects are not
+  followed (a redirected request would leave the allow-list).
 - The token: `GITHUB_MONITOR_TOKEN`, then the OS credential store (keyring: service `com.unotakashi.githubmonitor`,
   user `github.com`), then `GITHUB_MONITOR_TOKEN=` in `credentials.env` next to the executable. A fine-grained
   personal access token, resource owner = the user, repository permissions read-only: Metadata, Actions,
-  Contents, Issues, Pull requests, Dependabot alerts (steps in `docs/token.md`).
+  Contents, Issues, Pull requests, Dependabot alerts, and optionally Commit statuses (steps in `docs/token.md`).
 
 ## Requests used
 
@@ -38,7 +39,7 @@ fails when the two differ. Sources and reasoning: [../research.md](../research.m
 | latest release | read | `GET /repos/{owner}/{repo}/releases/latest` | JSON: `html_url`, `assets[]`: `name`, `download_count` | releases key | real service, 2026-12-22 |
 | releases | read | `GET /repos/{owner}/{repo}/releases?per_page=100` | JSON array of releases | releases key (`which = all`) | real service, 2026-12-22 |
 | rate limit | read | `GET /rate_limit` | JSON: `resources.core`, `resources.graphql`: `limit`, `remaining`, `reset` | budget key | real service, 2026-12-22 (does not count) |
-| GraphQL | read | `POST /graphql` with `{"query": <document>, "variables": {...}}`; the documents in `adapters/github/queries.py`: `SEARCH_COUNTS` (generated aliases), `PULL_REQUEST_QUEUE`, `REPOSITORY_COUNTS`, `ALERTS`, `CONTRIBUTIONS` | JSON `data`, `errors` | counts, queue, repository browser, alerts, contributions | search, counts and calendar probed 2026-12-22 with a classic token |
+| GraphQL | read | `POST /graphql` with `{"query": <document>, "variables": {...}}`; the documents in `adapters/github/queries.py`: `search_counts(n)` (generated aliases q0.., one variable each), `PULL_REQUEST_QUEUE`, `REPOSITORY_COUNTS`, `alerts(n)` (aliases r0.., owner and name variables, 20 repositories per query), `CONTRIBUTIONS` | JSON `data`, `errors` | counts, queue, repository browser, alerts, contributions | search, counts and calendar probed 2026-12-22 with a classic token |
 | status | read | `GET https://www.githubstatus.com/api/v2/status.json` | JSON: `status.indicator`, `status.description` | status key | real service, 2026-12-22 |
 | components | read | `GET https://www.githubstatus.com/api/v2/components.json` | JSON: `components[]`: `name`, `status` | status key, when not operational | real service, 2026-12-22 |
 
