@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+<defs><filter id="sdt-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="144" height="144" fill="#05060a"/>
+<g color="#60a5fa" filter="url(#sdt-glow)" transform="translate(0 0) scale(1)">
+
+<path class="accent" fill="#a78bfa" fill-rule="evenodd" d="M22 22 H70 L124 76 L76 124 L22 70 Z M38 48 A10 10 0 1 0 58 48 A10 10 0 1 0 38 48 Z" color="#a78bfa"/>
+
+</g>
+</svg>

@@ -4,8 +4,8 @@
      Stream Dock skill) and the user's picks. Sheets live next to it in design/; plan.md will link this file; the
      state names here become the states of data-model.md. -->
 
-Status: **round 1 decided on 2026-12-23** (table below); colour round 2 for the chosen family is prepared and
-waits for the user's pick. No GitHub logo,
+Status: **decided on 2026-12-23** (table below); the final icons are in `design/final/` and exported into the
+plugin folder. No GitHub logo,
 Octocat or GitHub mark is used anywhere; the symbols are generic (check, cross, bell, tag, shield, branch arrows,
 a heartbeat line with a commit node, a grid of squares). All sample values are invented.
 
@@ -22,7 +22,9 @@ pictures will be drawn by the plugin's renderer, so letter shapes and widths wil
 | 2026-12-23 | Further knobs | **C** pull request queue (US5) and **D** contribution heatmap (US6), both built | C, D |
 | 2026-12-23 | Key face | **layout B**, big value first | A, B, C |
 | 2026-12-23 | Default theme | **mono** (white on black), as the constitution requires | - |
-| open | Colour treatment for the keys, colour themes besides mono | colour round 2 below | - |
+| 2026-12-23 | Icon colour | **column 6 "neon"** of colour round 2 (F, P, Z...: glowing #60a5fa with #a78bfa accent parts; CI icons in status hues) | columns 1-10 |
+| 2026-12-23 | Themes for the control bar and key faces | **mono** (default), **neon** and **status** | mono, status, neon-cm, neon-lv |
+| 2026-12-23 | Stale or disabled | the "off" grey of column 7 (#5a5a5a); the neon theme uses its own faded #4b5262 | column 7, theme colours |
 
 The notifications icon and key rows are no longer needed in v1 (story 9 moved out of v1 on 2026-12-23); they stay
 in the sheets for a later feature.
@@ -216,17 +218,43 @@ The notifications row was dropped from the key states (story 9 is out of v1).
 | heatmap, 5 levels | greys | #1a2420 to #86efac | #0d1418, #06465a, #0098b8, #00f0ff, #ff2bd6 | #130e1c, #3b1a66, #7e22ce, #b026ff, #c6ff00 |
 | glow | none | none | blur 1.6 px | blur 1.6 px |
 
-Chosen: **not yet**.
+Chosen (2026-12-23): column **6** (neon) for the icons; themes **mono** (default), **neon** and **status**; stale and
+disabled pictures in the "off" grey. The neon theme for the control bar and keys was derived from column 6 (it was
+not one of the round-2 theme columns): see "Final" below.
+
+## Final
+
+Final mockups (2026-12-23) with the three themes in the columns, **mono** (default), **status** and **neon**; the
+rows and letters are those of the round-2 sheets with three columns instead of four:
+
+| Sheet | Rows (states) and letters (mono, status, neon) |
+|---|---|
+| [design/control-bar-final-a/sheet.png](design/control-bar-final-a/sheet.png) | passing A-C, failing D-F, running G-I, no-ci J-L, loading M-O, setup P-R, token S-U, rate-limited V-X, offline Y-AA, private-hidden AB-AD |
+| [design/control-bar-final-c/sheet.png](design/control-bar-final-c/sheet.png) | checks-passing A-C, checks-failing D-F, checks-running + draft G-I, approved J-L, titles-on M-O, private-hidden P-R, empty S-U, setup V-X, rate-limited Y-AA, offline AB-AD |
+| [design/control-bar-final-d/sheet.png](design/control-bar-final-d/sheet.png) | normal A-C, none-today D-F, scrolled G-I, loading J-L, setup M-O, rate-limited P-R, offline S-U |
+| [design/key-faces-final-b/sheet.png](design/key-faces-final-b/sheet.png) | ci-pass A-C, ci-fail D-F, ci-running G-I, ci-none J-L, prs M-O, contributions P-R, alerts-hidden S-U, releases V-X, platform-minor Y-AA, budget AB-AD, setup AE-AG, token-expired AH-AJ, rate-limited AK-AM, offline AN-AP, private-hidden AQ-AS |
+
+The **neon** theme (from column 6): black background, values and counts #60a5fa, accent #a78bfa, pass #4ade80,
+fail #f43f5e, running and warnings #facc15, faded #4b5262, heatmap #111522, #1e3a8a, #3b5bdb, #60a5fa, #a78bfa,
+and a soft glow (1.6 px blur in the mockups) on the symbol and the value. The value follows the state's colour.
+**status** and **mono** are as in the colour tables above.
+
+Final icons (`design/final/`, made by `design/tools/make_final.py`, exported by `scripts/export_icons.py`):
+
+| File | Becomes | From |
+|---|---|---|
+| `plugin.svg` | plugin icon 144x144 | plugin symbol, neon |
+| `category.svg` | category icon 56x56 | plugin symbol, mono (white on transparent) |
+| `icon-<action>.svg`, `key-<action>.svg`, `knob-<action>.svg` | action-list icon 72x72 and the action's default picture (144x144, or 176x112 for knob-only actions) | neon: ci = CI pass, overview = CI running, counts and queue = pull requests, repos and status = plugin symbol, contributions, alerts, releases, budget = key |
+| `glyph-<name>.svg` | `static/img/glyph-<name>.png`, 144x144 masks the renderer tints with the theme's state colour | ci-pass, ci-fail, ci-running, ci-none, prs, contributions, alerts, releases, plugin, key (single colour) |
+
+Two pairs of actions share a symbol (counts and queue; repos and status); the action names tell them apart. The key
+symbol and the "no CI" dotted ring were drawn for the round-1 mockups and approved with them.
 
 ## Questions for the user
 
-Round 1 was answered on 2026-12-23 (see "Decisions"). Open for round 2:
-
-1. Icon colour for the keys and the plugin icon: which column of colour round 2 (1-10)? Changes such as "column 8
-   but the tag from column 9" are welcome.
-2. Colour themes to offer besides mono for the control bar and keys: status, neon-cm, neon-lv (any number, or
-   none)?
-3. Stale or disabled keys: the "off" grey of column 7, or the faded colours of the themes?
+All answered on 2026-12-23 (see "Decisions"). To confirm on the device (step 16): the neon theme derived from
+column 6, and the shared symbols above.
 
 ## Regenerating
 

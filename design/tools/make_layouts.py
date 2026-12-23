@@ -187,19 +187,12 @@ THEMES = {
         "vpass": "#ffffff", "vfail": "#ffffff", "vrunning": "#ffffff", "vwarn": "#ffffff",
         **{f"heat{i}": c for i, c in enumerate(["#1a2420", "#0f4d2e", "#15803d", "#22c55e", "#86efac"])},
     },
-    "neon-cm": {
-        "bg": "#000000", "fg": "#ffffff", "dim": "#8a93a6", "track": "#12303a", "value": "#00f0ff", "accent": "#ff2bd6",
-        "pass": "#39ff88", "fail": "#ff2b5e", "running": "#ffd60a", "count": "#ff2bd6", "warn": "#ffd60a",
-        "offline": "#6e6e6e", "faded": "#4a4f5a", "alertColor": "#ff2bd6", "glow": "url(#glow)",
-        "vpass": "#39ff88", "vfail": "#ff2b5e", "vrunning": "#ffd60a", "vwarn": "#ffd60a",
-        **{f"heat{i}": c for i, c in enumerate(["#0d1418", "#06465a", "#0098b8", "#00f0ff", "#ff2bd6"])},
-    },
-    "neon-lv": {
-        "bg": "#000000", "fg": "#ffffff", "dim": "#9a8fb0", "track": "#2a1844", "value": "#c6ff00", "accent": "#b026ff",
-        "pass": "#c6ff00", "fail": "#ff2b5e", "running": "#ffd60a", "count": "#c77dff", "warn": "#ffd60a",
-        "offline": "#6e6e6e", "faded": "#4f4a5a", "alertColor": "#c77dff", "glow": "url(#glow)",
-        "vpass": "#c6ff00", "vfail": "#ff2b5e", "vrunning": "#ffd60a", "vwarn": "#ffd60a",
-        **{f"heat{i}": c for i, c in enumerate(["#130e1c", "#3b1a66", "#7e22ce", "#b026ff", "#c6ff00"])},
+    "neon": {
+        "bg": "#000000", "fg": "#ffffff", "dim": "#8c9bb5", "track": "#1e2a44", "value": "#60a5fa", "accent": "#a78bfa",
+        "pass": "#4ade80", "fail": "#f43f5e", "running": "#facc15", "count": "#60a5fa", "warn": "#facc15",
+        "offline": "#6e6e6e", "faded": "#4b5262", "alertColor": "#a78bfa", "glow": "url(#glow)",
+        "vpass": "#4ade80", "vfail": "#f43f5e", "vrunning": "#facc15", "vwarn": "#facc15",
+        **{f"heat{i}": c for i, c in enumerate(["#111522", "#1e3a8a", "#3b5bdb", "#60a5fa", "#a78bfa"])},
     },
 }
 DESC = ("States and themes for svg-tools.mjs mockup. Sample values are invented (no real account data). Theme keys are "
