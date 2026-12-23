@@ -44,3 +44,14 @@ def test_disconnect_and_status():
     assert account.has_token(store)
     account.disconnect(store)
     assert not account.has_token(store) and store.load() == (None, "")
+
+
+def test_a_token_with_characters_a_token_cannot_have_is_refused_before_any_request():
+    """Review #6: a full-width or zero-width character (pasted by mistake) never reaches HTTP."""
+    for bad in ("github_pat_\u3000x", "github_pat_\u200bx", "github pat", "tok\nen", "ｇｈｐ_x"):
+        verify = Verifier(Viewer("me"))
+        store = MemoryStore()
+        with pytest.raises(account.InvalidToken):
+            account.connect(bad, store, verify)
+        assert verify.tokens == [] and store.saved == []
+    assert account.connect("github_pat_11ABC_def-9.x", MemoryStore(), Verifier(Viewer("me"))).login == "me"

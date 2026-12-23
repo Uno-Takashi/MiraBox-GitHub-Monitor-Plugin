@@ -14,7 +14,7 @@ from ...application.ports import AccountState, Viewer
 from ...domain import alerts as alerts_domain
 from ...domain import pulls
 from ...domain.alerts import AlertSummary
-from ...domain.budget import Budget
+from ...domain.budget import Budget, parse_expiration
 from ...domain.ci import Run
 from ...domain.contributions import Day
 from ...domain.errors import NoAccess
@@ -25,6 +25,7 @@ from . import queries
 from .transport import Transport
 
 MAX_PAGES = 10
+RUNS_PER_PAGE = 50  # room for the branch's own runs when pull request runs of the same branch name are listed too
 ALERT_CHUNK = 20
 _LEVELS = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
 
@@ -43,6 +44,14 @@ def _int(value: Any) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) else 0
 
 
+def _severities(node: dict) -> list[str]:
+    return [
+        _str((a.get("securityVulnerability") or {}).get("severity"))
+        for a in node.get("nodes") or []
+        if isinstance(a, dict)
+    ]
+
+
 class GitHubGateway:
     def __init__(self, transport: Transport):
         self._t = transport
@@ -50,8 +59,16 @@ class GitHubGateway:
     def account_state(self) -> AccountState:
         return self._t.account_state()
 
+    def reset_account(self) -> None:
+        self._t.reset_account()
+
     def viewer(self, token: str | None = None) -> Viewer:
-        data = self._t.get_json("/user", token=token)
+        if token is not None:  # a candidate: its own expiry, without touching the stored token's state
+            data, headers = self._t.get_json_with_headers("/user", token=token)
+            lowered = {k.lower(): v for k, v in headers.items()}
+            expires = parse_expiration(lowered.get("github-authentication-token-expiration"))
+            return Viewer(_str((data or {}).get("login")), expires)
+        data = self._t.get_json("/user")
         return Viewer(_str((data or {}).get("login")), self._t.account_state().expires_at)
 
     def repositories(self) -> list[Repo]:
@@ -79,7 +96,7 @@ class GitHubGateway:
 
     def runs(self, full_name: str, branch: str) -> list[Run]:
         params: dict[str, Any] = {"branch": branch} if branch else {}
-        params.update({"exclude_pull_requests": "true", "per_page": 20})
+        params.update({"exclude_pull_requests": "true", "per_page": RUNS_PER_PAGE})
         data = self._t.get_json(_path(full_name, "/actions/runs"), params) or {}
         runs = []
         for r in data.get("workflow_runs") or []:
@@ -87,9 +104,11 @@ class GitHubGateway:
                 continue
             path = _str(r.get("path")).split("@", 1)[0]
             conclusion = r.get("conclusion") if isinstance(r.get("conclusion"), str) else None
+            head = r.get("head_repository") if isinstance(r.get("head_repository"), dict) else {}
             runs.append(
                 Run(_int(r.get("id")), _str(r.get("head_sha")), _str(r.get("status")), conclusion,
-                    _str(r.get("html_url")), path, _str(r.get("created_at")), _str(r.get("updated_at")))
+                    _str(r.get("html_url")), path, _str(r.get("created_at")), _str(r.get("updated_at")),
+                    _str(r.get("event")), _str(head.get("full_name")))
             )  # fmt: skip
         return runs
 
@@ -154,11 +173,18 @@ class GitHubGateway:
                 if not isinstance(node, dict):
                     found[name] = None
                     continue
-                severities = [
-                    _str((a.get("securityVulnerability") or {}).get("severity"))
-                    for a in node.get("nodes") or []
-                    if isinstance(a, dict)
-                ]
+                severities = _severities(node)
+                page = node.get("pageInfo") or {}
+                for _ in range(MAX_PAGES):  # more than 100 open alerts: the rest, page by page
+                    if not page.get("hasNextPage"):
+                        break
+                    owner, _, repo = name.partition("/")
+                    more, _ = self._t.graphql(
+                        queries.ALERTS_PAGE, {"owner": owner, "name": repo, "after": page.get("endCursor")}
+                    )
+                    more_node = ((more.get("repository") or {}).get("vulnerabilityAlerts")) or {}
+                    severities += _severities(more_node)
+                    page = more_node.get("pageInfo") or {}
                 found[name] = alerts_domain.summary(severities)
         return found
 

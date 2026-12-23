@@ -151,7 +151,9 @@ class Poller:
 
     def _failed(self, e: Exception) -> tuple[Callable[[Feed], Feed], float]:
         clock = self._registry.clock
-        message = str(e) or type(e).__name__
+        # Only our own errors carry a message (written without paths or tokens); anything unexpected is named by
+        # its type, since its text may hold a header value.
+        message = (str(e) or e.caption) if isinstance(e, GitHubError) else type(e).__name__
         kind = e.kind if isinstance(e, GitHubError) else OFFLINE
         if kind not in (SETUP, TOKEN, RATE_LIMITED, NO_ACCESS, REFUSED):
             kind = OFFLINE

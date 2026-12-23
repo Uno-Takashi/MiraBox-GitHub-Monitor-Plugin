@@ -216,7 +216,10 @@ def test_requests_are_sent_one_at_a_time(fake):
     ("value", "ok"),
     [
         ("https://api.github.com", True),
-        ("https://example.test/", True),
+        ("https://api.github.com/", True),
+        ("https://example.test/", False),  # review #4: the token goes to api.github.com only
+        ("https://api.github.com.evil.test", False),
+        ("http://api.github.com", False),
         ("http://127.0.0.1:8080", True),
         ("http://localhost:1", True),
         ("http://example.com", False),
@@ -224,7 +227,7 @@ def test_requests_are_sent_one_at_a_time(fake):
         ("", True),
     ],
 )
-def test_base_urls_must_be_https_except_on_this_computer(value, ok):
+def test_base_urls_are_the_real_service_or_this_computer(value, ok):
     if ok:
         assert base_url(value, "https://api.github.com").startswith(("https://", "http://"))
     else:
@@ -239,3 +242,200 @@ def test_default_bases(monkeypatch):
     assert t.api_url == "https://api.github.com" and t.status_url == "https://www.githubstatus.com"
     monkeypatch.setenv(transport_mod.API_URL_ENV, "http://127.0.0.1:5/")
     assert Transport(lambda: None).api_url == "http://127.0.0.1:5"
+
+
+# --- review #2: a known rate limit blocks every request of that resource until its reset ---------------------------
+class Clock:
+    def __init__(self, now=1_900_000_000.0):
+        self.now = now
+
+    def __call__(self):
+        return self.now
+
+
+def test_a_rate_limited_resource_sends_nothing_until_its_reset(fake):
+    clock = Clock()
+    reset = clock.now + 600
+    fake.route(
+        "GET",
+        "/user",
+        Reply(
+            {},
+            403,
+            {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(int(reset)), "x-ratelimit-resource": "core"},
+        ),
+    )
+    fake.route("GET", "/rate_limit", Reply({}))
+    fake.route("POST", "/graphql", Reply({"data": {"a": 1}}))
+    t = make(fake, clock=clock)
+    with pytest.raises(RateLimited):
+        t.get_json("/user")
+    with pytest.raises(RateLimited) as info:
+        t.get_json("/rate_limit")  # another poller: refused before sending
+    assert info.value.reset_at == reset and [r.path for r in fake.seen()] == ["/user"]
+    t.graphql("{ a }")  # GraphQL is another budget
+    clock.now = reset + 1
+    t.get_json("/rate_limit")
+    assert [r.path for r in fake.seen()] == ["/user", "/graphql", "/rate_limit"]
+
+
+def test_retry_after_and_a_spent_budget_block_too(fake):
+    clock = Clock()
+    fake.route("GET", "/user", Reply({}, 429, {"retry-after": "30"}))
+    t = make(fake, clock=clock)
+    with pytest.raises(RateLimited):
+        t.get_json("/user")
+    with pytest.raises(RateLimited) as info:
+        t.get_json("/user")
+    assert info.value.reset_at == clock.now + 30 and len(fake.seen()) == 1
+    clock.now += 31
+    fake.route(
+        "GET",
+        "/user",
+        Reply(
+            {},
+            headers={
+                "x-ratelimit-limit": "5000",
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": str(int(clock.now + 100)),
+                "x-ratelimit-resource": "core",
+            },
+        ),
+    )
+    t.get_json("/user")  # answered, but nothing is left
+    with pytest.raises(RateLimited) as info:
+        t.get_json("/user")
+    assert info.value.reset_at == clock.now + 100 and len(fake.seen()) == 2
+
+
+def test_the_graphql_rate_limit_error_uses_the_learned_reset(fake):
+    clock = Clock()
+    reset = int(clock.now + 900)
+    fake.route(
+        "POST",
+        "/graphql",
+        Reply(
+            {"data": None, "errors": [{"type": "RATE_LIMITED", "message": "x"}]},
+            headers={
+                "x-ratelimit-limit": "5000",
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": str(reset),
+                "x-ratelimit-resource": "graphql",
+            },
+        ),
+    )
+    t = make(fake, clock=clock)
+    with pytest.raises(RateLimited) as info:
+        t.graphql("{ a }")
+    assert info.value.reset_at == reset
+    with pytest.raises(RateLimited):
+        t.graphql("{ a }")
+    assert len(fake.seen()) == 1
+
+
+def test_the_graphql_rate_limit_error_without_headers_waits_a_minute(fake):
+    clock = Clock()
+    fake.route("POST", "/graphql", Reply({"data": None, "errors": [{"type": "RATE_LIMITED", "message": "x"}]}))
+    t = make(fake, clock=clock)
+    with pytest.raises(RateLimited) as info:
+        t.graphql("{ a }")
+    assert info.value.reset_at == clock.now + 60
+
+
+# --- review #3: the expiry belongs to the token that answered --------------------------------------------------------
+def test_an_answer_without_the_expiry_header_clears_it(fake):
+    fake.route(
+        "GET",
+        "/user",
+        Reply({"login": "me"}, headers={"github-authentication-token-expiration": "2027-01-05 12:00:00 UTC"}),
+    )
+    t = make(fake)
+    t.get_json("/user")
+    assert t.account_state().expires_at == 1799150400.0
+    fake.route("GET", "/user", Reply({"login": "me2"}))  # a token without an expiry now
+    t.get_json("/user")
+    assert t.account_state().expires_at is None
+
+
+def test_verifying_a_candidate_changes_no_shared_state(fake):
+    fake.route(
+        "GET",
+        "/user",
+        Reply(
+            {"login": "me"},
+            headers={
+                "github-authentication-token-expiration": "2027-01-05 12:00:00 UTC",
+                "x-ratelimit-limit": "5000",
+                "x-ratelimit-remaining": "10",
+                "x-ratelimit-reset": "1",
+                "x-ratelimit-resource": "core",
+            },
+        ),
+    )
+    t = make(fake, token=None)
+    data, headers = t.get_json_with_headers("/user", token="candidate")
+    assert data == {"login": "me"} and headers["github-authentication-token-expiration"].startswith("2027")
+    assert t.account_state().expires_at is None and t.account_state().budgets == ()
+
+
+def test_reset_account_forgets_expiry_budgets_and_blocks(fake):
+    clock = Clock()
+    fake.route(
+        "GET",
+        "/user",
+        Reply(
+            {},
+            403,
+            {
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-limit": "5000",
+                "x-ratelimit-reset": str(int(clock.now + 600)),
+                "github-authentication-token-expiration": "2027-01-05 12:00:00 UTC",
+            },
+        ),
+    )
+    t = make(fake, clock=clock)
+    with pytest.raises(RateLimited):
+        t.get_json("/user")
+    t.reset_account()
+    assert t.account_state().expires_at is None and t.account_state().budgets == ()
+    with pytest.raises(RateLimited):
+        t.get_json("/user")  # sent again: the block was for the old token
+    assert len(fake.seen()) == 2
+
+
+# --- review #5: redirects are not followed ---------------------------------------------------------------------------
+def test_redirects_are_not_followed(fake):
+    with FakeGitHub() as other:
+        other.route("GET", "/user", Reply({"login": "elsewhere"}))
+        fake.route("GET", "/user", Reply(None, 302, {"Location": other.url + "/user"}, etag=False))
+        with pytest.raises(NoAccess):
+            make(fake).get_json("/user")
+        assert other.seen() == []
+
+
+# --- review #6: characters that cannot go into a header are offline, without the token in the message ----------------
+def test_a_token_that_cannot_be_sent_is_offline_without_its_text(fake):
+    bad = "github_pat_\u3000bad"
+    t = make(fake, token=bad)
+    with pytest.raises(Offline) as info:
+        t.get_json("/user")
+    assert bad not in str(info.value) and "Bearer" not in str(info.value) and "Bearer" not in repr(info.value)
+
+
+# --- review #7: the ETag is looked up inside the request lock ---------------------------------------------------------
+def test_concurrent_identical_reads_reuse_the_etag(fake):
+    def slow(rec):
+        time.sleep(0.05)
+        return Reply([{"full_name": "me/x"}])
+
+    fake.route("GET", "/user/repos", slow)
+    t = make(fake)
+    threads = [threading.Thread(target=t.get_json, args=("/user/repos",)) for _ in range(3)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    sent = fake.seen()
+    assert len(sent) == 3 and "if-none-match" not in sent[0].headers
+    assert all("if-none-match" in r.headers for r in sent[1:])

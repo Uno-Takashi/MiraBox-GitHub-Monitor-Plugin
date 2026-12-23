@@ -47,6 +47,9 @@ class FakeGitHubPort:
     def account_state(self):
         return AccountState(self.expires_at, self.budgets)
 
+    def reset_account(self):
+        self.calls.append(("reset_account",))
+
     def viewer(self, token=None):
         self._call("viewer", token)
         return Viewer("me", self.expires_at)

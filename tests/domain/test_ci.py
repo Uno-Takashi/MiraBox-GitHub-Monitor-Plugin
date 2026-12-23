@@ -59,3 +59,24 @@ def test_worst_of_many_summaries():
     p, f, r, n = (ci.CiSummary(s) for s in (ci.PASS, ci.FAIL, ci.RUNNING, ci.NONE))
     assert ci.worst([p, r, n]) == ci.RUNNING and ci.worst([p, f, r]) == ci.FAIL and ci.worst([n]) == ci.NONE
     assert ci.worst([]) == ci.NONE
+
+
+# --- review #1: runs of pull requests from forks must not count for the repository's branch ---
+def pr_run(sha="f", conclusion="action_required", event="pull_request", head_repo="stranger/fork", n=9):
+    return Run(n, sha, "completed", conclusion, f"https://github.com/me/r/actions/runs/{n}", ".github/workflows/t.yml",
+               "2026-12-22T11:00:00Z", "2026-12-22T11:00:00Z", event, head_repo)  # fmt: skip
+
+
+def test_a_fork_pull_request_from_its_main_does_not_count():
+    runs = [pr_run(), run("a", n=1)]
+    s = ci.summarise(runs, repo="me/r")
+    assert s.state == ci.PASS and s.url.endswith("/1")
+
+
+def test_pull_request_events_and_other_head_repositories_are_ignored():
+    for event in ("pull_request", "pull_request_target", "pull_request_review", "pull_request_review_comment"):
+        assert ci.summarise([pr_run(event=event, head_repo="me/r", conclusion="failure")], repo="me/r").state == ci.NONE
+    assert ci.summarise([pr_run(event="push", head_repo="other/r", conclusion="failure")], repo="me/r").state == ci.NONE
+    assert ci.summarise([pr_run(event="push", head_repo="me/r", conclusion="failure")], repo="me/r").state == ci.FAIL
+    assert ci.summarise([pr_run(event="schedule", head_repo="", conclusion="failure")], repo="me/r").state == ci.FAIL
+    assert ci.summarise([pr_run(event="push", head_repo="ME/R", conclusion="failure")], repo="me/r").state == ci.FAIL

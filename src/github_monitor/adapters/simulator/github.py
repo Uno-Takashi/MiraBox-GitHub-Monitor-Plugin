@@ -75,6 +75,9 @@ class SimulatedGitHub:
             now + 9.5 * 86400, (Budget("core", 5000, 3200, now + 1800), Budget("graphql", 5000, 4600, now + 1800))
         )
 
+    def reset_account(self) -> None:
+        pass
+
     def viewer(self, token: str | None = None) -> Viewer:
         self._check()
         return Viewer(LOGIN, self.account_state().expires_at)

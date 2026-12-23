@@ -238,8 +238,16 @@ def test_us4_states():
 
 # --- US5 queue ----------------------------------------------------------------------------------------------------
 def pr(n, private=False, checks=ci.PASS, draft=False, review="REVIEW_REQUIRED"):
-    return PullRequest(n, "me/b" if private else "me/a", private, f"Title {n}", f"https://github.com/me/x/pull/{n}",
-                       draft, review, checks)  # fmt: skip
+    return PullRequest(
+        n,
+        "me/b" if private else "me/a",
+        private,
+        f"Title {n}",
+        f"https://github.com/me/x/pull/{n}",
+        draft,
+        review,
+        checks,
+    )
 
 
 def test_us5_queue():
@@ -468,3 +476,27 @@ def test_us4_fast_turns_draw_the_final_position_once():
     assert len(runner.jobs) == 1 and k.position == 1
     runner.run_all()
     assert len(w.images(k)) == before + 1 and k.picture().position == "2/2"
+
+
+def test_us1_a_fork_pull_request_run_on_a_branch_called_main_is_ignored():
+    """Review #1: a first-time contributor's fork PR from its own `main` waits for approval (action_required)."""
+    from github_monitor.domain.ci import Run
+
+    fork = Run(
+        9,
+        "f",
+        "completed",
+        "action_required",
+        "https://github.com/me/a/actions/runs/9",
+        ".github/workflows/t.yml",
+        "2026-12-22T10:00:00Z",
+        "2026-12-22T10:00:00Z",
+        "pull_request",
+        "stranger/a",
+    )
+    w = World(run_table={"me/a": [fork, run(n=1)]})
+    a = w.place("ci", CI)
+    w.tick()
+    assert a.picture().big == "PASS"
+    a.on_key_up({})
+    assert w.browser.opened == ["https://github.com/me/a/actions/runs/1"]

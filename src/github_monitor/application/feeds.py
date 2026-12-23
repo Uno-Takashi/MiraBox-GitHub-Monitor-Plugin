@@ -64,6 +64,7 @@ class Feeds:
         self._clock = clock
         self._has_token = has_token
         self._lock = threading.Lock()
+        self._refresh_lock = threading.Lock()  # one repository-list read at a time: concurrent readers wait for it
         self._repos: tuple[float, list[Repo]] | None = None
         self._login: str | None = None
 
@@ -73,18 +74,33 @@ class Feeds:
             raise NotConfigured()
 
     def invalidate(self) -> None:
-        """Forget what depends on the token (a token was connected or removed)."""
+        """Forget what depends on the token (a token was connected or removed), including what the transport learnt
+        about the old one (its expiry, budgets and rate-limit blocks)."""
         with self._lock:
             self._repos = None
             self._login = None
+        self.github.reset_account()
 
     def repositories(self) -> list[Repo]:
         """The token's repositories with `uses_actions` filled in (archived ones are not asked about)."""
         self._token()
-        now = self._clock.monotonic()
+        cached = self._fresh_repositories()
+        if cached is not None:
+            return cached
+        with self._refresh_lock:
+            cached = self._fresh_repositories()  # read meanwhile by the reader this one waited for
+            if cached is not None:
+                return cached
+            return self._read_repositories()
+
+    def _fresh_repositories(self) -> list[Repo] | None:
         with self._lock:
-            if self._repos and now - self._repos[0] < REPO_CACHE_TTL:
+            if self._repos and self._clock.monotonic() - self._repos[0] < REPO_CACHE_TTL:
                 return self._repos[1]
+        return None
+
+    def _read_repositories(self) -> list[Repo]:
+        now = self._clock.monotonic()
         repos = [
             r
             if r.archived
@@ -146,7 +162,10 @@ class Feeds:
     def overview(self, callback: Callback) -> Subscription:
         def fetch():
             chosen = automatic_set(self.repositories())
-            summaries = {r.full_name: ci.summarise(self.github.runs(r.full_name, r.default_branch)) for r in chosen}
+            summaries = {
+                r.full_name: ci.summarise(self.github.runs(r.full_name, r.default_branch), repo=r.full_name)
+                for r in chosen
+            }
             return Overview(tuple(chosen), summaries)
 
         def adapt(value, base):

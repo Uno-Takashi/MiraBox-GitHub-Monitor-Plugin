@@ -127,7 +127,7 @@ def _loading_caption(kind: str, cfg: Settings, ctx: Context) -> str:
 
 
 def _ci_key(cfg: Settings, runs, ctx: Context, theme: str) -> KeyFace:
-    s = ci.summarise(runs, cfg.workflow)
+    s = ci.summarise(runs, cfg.workflow, cfg.repo)
     tone = CI_TONE[s.state]
     return KeyFace(
         CI_GLYPH[s.state], tone, CI_BIG[s.state], _label(cfg, ctx), theme=theme, value_tone=_value_tone(tone)
@@ -241,7 +241,7 @@ def key_target(kind: str, cfg: Settings, feeds: Mapping[str, Feed], ctx: Context
     if kind == "ci":
         if not cfg.repo:
             return ""
-        s = ci.summarise(value or [], cfg.workflow)
+        s = ci.summarise(value or [], cfg.workflow, cfg.repo)
         return s.url or f"https://github.com/{cfg.repo}/actions"
     if kind == "overview" and isinstance(value, Overview):
         repos = _visible_repos(value, cfg)

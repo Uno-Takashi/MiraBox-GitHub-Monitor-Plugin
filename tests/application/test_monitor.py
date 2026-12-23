@@ -267,3 +267,14 @@ def test_start_registers_the_tick_with_the_scheduler():
     assert src.calls == 1
     registry.stop(scheduler)
     assert scheduler.intervals == {}
+
+
+def test_unexpected_errors_log_only_their_type():
+    """Review #6: an unexpected exception's text may carry a header value; only its type is logged and shown."""
+    log = RecordingLog()
+    registry, clock = make(log=log)
+    sub = registry.subscribe("k", Source(UnicodeEncodeError("latin-1", "Bearer github_pat_SECRET", 7, 8, "x")), 10,
+                             lambda f: None)  # fmt: skip
+    registry.tick()
+    assert sub.feed().status == monitor.OFFLINE and sub.feed().error == "UnicodeEncodeError"
+    assert all("SECRET" not in m and "Bearer" not in m for _, m in log.lines)

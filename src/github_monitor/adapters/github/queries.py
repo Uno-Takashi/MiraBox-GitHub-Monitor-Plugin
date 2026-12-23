@@ -53,10 +53,26 @@ def alerts(n: int) -> str:
     params = ", ".join(f"$o{i}: String!, $n{i}: String!" for i in range(n))
     fields = " ".join(
         f"r{i}: repository(owner: $o{i}, name: $n{i}) {{ vulnerabilityAlerts(states: OPEN, first: 100) "
-        "{ totalCount nodes { securityVulnerability { severity } } } }"
+        "{ totalCount nodes { securityVulnerability { severity } } pageInfo { hasNextPage endCursor } } }"
         for i in range(n)
     )
     return f"query Alerts({params}) {{ {fields} }}"
 
 
-ALL_DOCUMENTS: Sequence[str] = (search_counts(2), PULL_REQUEST_QUEUE, REPOSITORY_COUNTS, CONTRIBUTIONS, alerts(2))
+ALERTS_PAGE = """query AlertsPage($owner: String!, $name: String!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    vulnerabilityAlerts(states: OPEN, first: 100, after: $after) {
+      nodes { securityVulnerability { severity } }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}"""
+
+ALL_DOCUMENTS: Sequence[str] = (
+    search_counts(2),
+    PULL_REQUEST_QUEUE,
+    REPOSITORY_COUNTS,
+    CONTRIBUTIONS,
+    alerts(2),
+    ALERTS_PAGE,
+)

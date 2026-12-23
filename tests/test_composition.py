@@ -55,6 +55,15 @@ def test_simulated_services(logged):
         plugin_main.build_services({"GITHUB_MONITOR_SIMULATOR": "mutli"})
 
 
+def test_the_cached_store_looks_again_while_there_is_no_token():
+    """Review #9: "no token" is not kept: a token that appears later (a file, the environment) is found."""
+    inner = MemoryStore(None)
+    cached = plugin_main._CachedStore(inner)
+    assert cached.load() == (None, "")
+    inner.save("late")
+    assert cached.load() == ("late", "memory")
+
+
 def test_the_cached_store():
     inner = MemoryStore("a")
     cached = plugin_main._CachedStore(inner)

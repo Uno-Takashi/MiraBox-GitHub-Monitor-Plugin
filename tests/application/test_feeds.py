@@ -108,3 +108,41 @@ def test_queue_alerts_releases_contributions_budget():
     assert bud.feed().value.budgets == gh.budgets and ("rate_limit",) in gh.calls
     assert rc.feed().value["me/a"].open_prs == 3
     assert f.account_state().budgets == gh.budgets
+
+
+def test_the_repository_list_is_read_once_by_concurrent_first_readers():
+    """Review #7: four pollers asking at once make one list read, not four."""
+    import threading
+    import time
+
+    f, gh, registry, clock, _ = make()
+    original = gh.repositories
+
+    def slow():
+        time.sleep(0.05)
+        return original()
+
+    gh.repositories = slow
+    threads = [threading.Thread(target=f.repositories) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len([c for c in gh.calls if c[0] == "repositories"]) == 1
+    assert len([c for c in gh.calls if c[0] == "uses_actions"]) == 3
+
+
+def test_invalidate_forgets_the_account_state_of_the_old_token():
+    f, gh, registry, clock, _ = make()
+    f.invalidate()
+    assert ("reset_account",) in gh.calls
+
+
+def test_overview_ignores_fork_pull_request_runs():
+    from github_monitor.domain.ci import Run
+
+    fork = Run(9, "f", "completed", "action_required", "u9", ".github/workflows/t.yml", "x", "y", "pull_request", "s/a")
+    f, gh, registry, clock, _ = make(run_table={"me/a": [fork, run()], "me/b": [run()]})
+    sub = f.overview(lambda x: None)
+    registry.tick()
+    assert sub.feed().value.ci["me/a"].state == ci.PASS

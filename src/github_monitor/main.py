@@ -43,7 +43,8 @@ OPEN_LOG_ENV = "GITHUB_MONITOR_OPEN_LOG"  # tests: write the pages a press opens
 
 
 class _CachedStore:
-    """The token store with the token kept in memory between saves (no credential-store call per request)."""
+    """The token store with a found token kept in memory between saves (no credential-store call per request). While
+    there is no token, every lookup asks again, so a token that appears later (a file, the environment) is found."""
 
     def __init__(self, store):
         self._store = store
@@ -51,7 +52,10 @@ class _CachedStore:
 
     def load(self) -> tuple[str | None, str]:
         if self._cached is None:
-            self._cached = self._store.load()
+            found = self._store.load()
+            if found[0] is None:
+                return found
+            self._cached = found
         return self._cached
 
     def save(self, token: str) -> None:

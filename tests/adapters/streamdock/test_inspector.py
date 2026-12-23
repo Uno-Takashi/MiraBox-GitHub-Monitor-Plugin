@@ -82,3 +82,59 @@ def test_repos_list_and_errors():
     b.on_send_to_plugin({"request": "nonsense"})
     b.on_send_to_plugin("not a dict")
     assert len(w2.replies(b)) == 1
+
+
+def test_an_unexpected_failure_is_answered_and_never_logged():
+    """Review #6: the job never dies silently and the exception's text (which may hold the token) stays out of the
+    log and the answer."""
+    w = World(token=None)
+
+    def boom(token=None):
+        raise UnicodeEncodeError("latin-1", f"Bearer {TOKEN}", 7, 8, "x")
+
+    w.github.viewer = boom
+    a = w.place("ci")
+    a.on_send_to_plugin({"request": "connect", "token": TOKEN})
+    reply = w.replies(a)[-1]
+    assert reply["error"] == "something went wrong" and reply["account"]["connected"] is False
+    assert all(TOKEN not in m and "Bearer" not in m for _, m in w.log.lines)
+
+    def broken():
+        raise RuntimeError(f"Bearer {TOKEN}")
+
+    w.feeds.repositories = broken
+    a.on_send_to_plugin({"request": "repos"})
+    assert w.replies(a)[-1] == {"repos": [], "error": "something went wrong"}
+
+
+def test_invalid_characters_get_a_clear_answer():
+    w = World(token=None)
+    a = w.place("ci")
+    a.on_send_to_plugin({"request": "connect", "token": "github_pat_\u3000x"})
+    assert "does not look like a GitHub token" in w.replies(a)[-1]["error"]
+    assert ("viewer", "github_pat_\u3000x") not in w.github.calls
+
+
+def test_credential_store_calls_run_off_the_websocket_thread():
+    """Review #6: account and disconnect touch the credential store: they run on the task runner."""
+    from tests.application.fakes import Deferred
+
+    w = World(token="tok")
+    w.services.run_in_background = runner = Deferred()
+    a = w.place("ci")
+    a.on_send_to_plugin({"request": "account"})
+    a.on_send_to_plugin({"request": "disconnect"})
+    assert w.replies(a) == [] and len(runner.jobs) == 2
+    runner.run_all()
+    assert len(w.replies(a)) == 2 and w.store.load() == (None, "")
+
+
+def test_connect_answers_with_the_new_tokens_expiry():
+    w = World(token=None)
+    w.github.expires_at = None
+    from github_monitor.application.ports import Viewer
+
+    w.github.viewer = lambda token=None: Viewer("me", 1799150400.0)
+    a = w.place("ci")
+    a.on_send_to_plugin({"request": "connect", "token": TOKEN})
+    assert w.replies(a)[-1]["account"]["expires"] == "2027-01-05"

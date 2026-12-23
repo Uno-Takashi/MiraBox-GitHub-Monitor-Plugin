@@ -104,7 +104,7 @@ def test_runs(fake):
     assert [r.id for r in got] == [2, 1] and got[1].path == ".github/workflows/test.yml"
     assert ci.summarise(got).state == ci.RUNNING
     q = fake.seen()[0].query
-    assert q == {"branch": ["main"], "exclude_pull_requests": ["true"], "per_page": ["20"]}
+    assert q == {"branch": ["main"], "exclude_pull_requests": ["true"], "per_page": ["50"]}
     g.runs("me/a", "")
     assert "branch" not in fake.seen()[1].query
 
@@ -303,3 +303,88 @@ def test_status_page(fake):
     )
     s = StatusPageClient(t).status()
     assert s.component == "" and all("authorization" not in r.headers for r in fake.seen())
+
+
+def test_runs_carry_their_event_and_head_repository(fake):
+    runs = {
+        "workflow_runs": [
+            {
+                "id": 3,
+                "head_sha": "f",
+                "status": "completed",
+                "conclusion": "action_required",
+                "html_url": "u3",
+                "path": ".github/workflows/t.yml",
+                "event": "pull_request",
+                "head_repository": {"full_name": "stranger/a"},
+                "created_at": "x",
+                "updated_at": "y",
+            },
+            {
+                "id": 2,
+                "head_sha": "b",
+                "status": "completed",
+                "conclusion": "success",
+                "html_url": "u2",
+                "path": ".github/workflows/t.yml",
+                "event": "push",
+                "head_repository": {"full_name": "me/a"},
+                "created_at": "x",
+                "updated_at": "y",
+            },
+            {
+                "id": 1,
+                "head_sha": "a",
+                "status": "completed",
+                "conclusion": "success",
+                "html_url": "u1",
+                "path": "p",
+                "head_repository": None,
+                "created_at": "x",
+                "updated_at": "y",
+            },
+        ]
+    }
+    fake.route("GET", "/repos/me/a/actions/runs", Reply(runs))
+    g, _ = gw(fake)
+    got = g.runs("me/a", "main")
+    assert [(r.event, r.head_repo) for r in got] == [("pull_request", "stranger/a"), ("push", "me/a"), ("", "")]
+    assert ci.summarise(got, repo="me/a").url == "u2"
+
+
+def test_alerts_page_beyond_the_first_hundred(fake):
+    def answers2(query, variables):
+        if "AlertsPage" in query:
+            assert variables == {"owner": "me", "name": "a", "after": "c1"}
+            return Reply(
+                {
+                    "data": {
+                        "repository": {
+                            "vulnerabilityAlerts": {
+                                "nodes": [{"securityVulnerability": {"severity": "CRITICAL"}}],
+                                "pageInfo": {"hasNextPage": False, "endCursor": "c2"},
+                            }
+                        }
+                    }
+                }
+            )
+        nodes = [{"securityVulnerability": {"severity": "LOW"}}] * 100
+        return Reply(
+            {
+                "data": {
+                    "r0": {
+                        "vulnerabilityAlerts": {
+                            "totalCount": 101,
+                            "nodes": nodes,
+                            "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                        }
+                    }
+                }
+            }
+        )
+
+    fake.route("POST", "/graphql", graphql_router(answers2))
+    g, _ = gw(fake)
+    got = g.alerts(["me/a"])
+    assert got["me/a"].counts == {"low": 100, "critical": 1}
+    assert len(fake.seen()) == 2
