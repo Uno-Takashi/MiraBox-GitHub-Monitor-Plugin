@@ -1,0 +1,162 @@
+[
+  {
+    "label": "A",
+    "file": "design/knob/mockups-c/control-bar-c-s01-checks-passing-t1-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/knob/mockups-c/control-bar-c-s01-checks-passing-t2-status.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/knob/mockups-c/control-bar-c-s01-checks-passing-t3-neon-cm.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/knob/mockups-c/control-bar-c-s01-checks-passing-t4-neon-lv.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/knob/mockups-c/control-bar-c-s02-checks-failing-t1-mono.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/knob/mockups-c/control-bar-c-s02-checks-failing-t2-status.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/knob/mockups-c/control-bar-c-s02-checks-failing-t3-neon-cm.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/knob/mockups-c/control-bar-c-s02-checks-failing-t4-neon-lv.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/knob/mockups-c/control-bar-c-s03-checks-running-t1-mono.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/knob/mockups-c/control-bar-c-s03-checks-running-t2-status.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/knob/mockups-c/control-bar-c-s03-checks-running-t3-neon-cm.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/knob/mockups-c/control-bar-c-s03-checks-running-t4-neon-lv.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/knob/mockups-c/control-bar-c-s04-approved-t1-mono.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/knob/mockups-c/control-bar-c-s04-approved-t2-status.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/knob/mockups-c/control-bar-c-s04-approved-t3-neon-cm.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/knob/mockups-c/control-bar-c-s04-approved-t4-neon-lv.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/knob/mockups-c/control-bar-c-s05-titles-on-t1-mono.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/knob/mockups-c/control-bar-c-s05-titles-on-t2-status.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/knob/mockups-c/control-bar-c-s05-titles-on-t3-neon-cm.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/knob/mockups-c/control-bar-c-s05-titles-on-t4-neon-lv.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/knob/mockups-c/control-bar-c-s06-private-hidden-t1-mono.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/knob/mockups-c/control-bar-c-s06-private-hidden-t2-status.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/knob/mockups-c/control-bar-c-s06-private-hidden-t3-neon-cm.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/knob/mockups-c/control-bar-c-s06-private-hidden-t4-neon-lv.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/knob/mockups-c/control-bar-c-s07-empty-t1-mono.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/knob/mockups-c/control-bar-c-s07-empty-t2-status.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/knob/mockups-c/control-bar-c-s07-empty-t3-neon-cm.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/knob/mockups-c/control-bar-c-s07-empty-t4-neon-lv.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/knob/mockups-c/control-bar-c-s08-setup-t1-mono.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/knob/mockups-c/control-bar-c-s08-setup-t2-status.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/knob/mockups-c/control-bar-c-s08-setup-t3-neon-cm.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/knob/mockups-c/control-bar-c-s08-setup-t4-neon-lv.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/knob/mockups-c/control-bar-c-s09-rate-limited-t1-mono.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/knob/mockups-c/control-bar-c-s09-rate-limited-t2-status.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/knob/mockups-c/control-bar-c-s09-rate-limited-t3-neon-cm.svg"
+  },
+  {
+    "label": "AJ",
+    "file": "design/knob/mockups-c/control-bar-c-s09-rate-limited-t4-neon-lv.svg"
+  },
+  {
+    "label": "AK",
+    "file": "design/knob/mockups-c/control-bar-c-s10-offline-t1-mono.svg"
+  },
+  {
+    "label": "AL",
+    "file": "design/knob/mockups-c/control-bar-c-s10-offline-t2-status.svg"
+  },
+  {
+    "label": "AM",
+    "file": "design/knob/mockups-c/control-bar-c-s10-offline-t3-neon-cm.svg"
+  },
+  {
+    "label": "AN",
+    "file": "design/knob/mockups-c/control-bar-c-s10-offline-t4-neon-lv.svg"
+  }
+]

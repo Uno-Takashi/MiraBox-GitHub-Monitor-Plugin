@@ -1,0 +1,197 @@
+{
+  "Name": "GitHub Monitor",
+  "Version": "0.1.0",
+  "Author": "Uno-Takashi",
+  "Description": "Shows your GitHub CI results, pull requests, issues, security alerts, release downloads and contributions on keys and N4 Pro knobs. Read-only. Unofficial; not affiliated with GitHub or MiraBox.",
+  "URL": "https://github.com/Uno-Takashi/MiraBox-GitHub-Monitor-Plugin",
+  "Icon": "static/img/plugin.png",
+  "Category": "GitHub Monitor",
+  "CategoryIcon": "static/img/category.png",
+  "CodePath": "GitHubMonitor.exe",
+  "CodePathWin": "GitHubMonitor.exe",
+  "CodePathMac": "GitHubMonitor",
+  "SDKVersion": 3,
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "11"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.unotakashi.githubmonitor.ci",
+      "Name": "CI Status",
+      "Tooltip": "The latest CI result of one repository's branch: pass, fail or running. Press to open the run.",
+      "Icon": "static/img/icon-ci.png",
+      "States": [
+        {
+          "Image": "static/img/key-ci.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.githubmonitor.overview",
+      "Name": "CI Overview",
+      "Tooltip": "How many of your repositories fail or run CI right now. Press to open the first failing run.",
+      "Icon": "static/img/icon-overview.png",
+      "States": [
+        {
+          "Image": "static/img/key-overview.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.githubmonitor.counts",
+      "Name": "Pull Requests & Issues",
+      "Tooltip": "A count: pull requests awaiting your review (default), your open pull requests, Dependabot pull requests, all open pull requests, issues assigned to you, or one repository's open issues. Press to open the list.",
+      "Icon": "static/img/icon-counts.png",
+      "States": [
+        {
+          "Image": "static/img/key-counts.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.githubmonitor.repos",
+      "Name": "Repository Browser",
+      "Tooltip": "Your repositories one by one: CI state, open pull requests, issues and alerts. Turn for the next repository, press to open its Actions page.",
+      "Icon": "static/img/icon-repos.png",
+      "States": [
+        {
+          "Image": "static/img/knob-repos.png"
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.githubmonitor.queue",
+      "Name": "Pull Request Queue",
+      "Tooltip": "The pull requests awaiting your review (or yours): number, checks, review decision. Turn to scroll, press to open.",
+      "Icon": "static/img/icon-queue.png",
+      "States": [
+        {
+          "Image": "static/img/knob-queue.png"
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.githubmonitor.contributions",
+      "Name": "Contributions",
+      "Tooltip": "Your contribution streak and today's count; on a knob, the last 16 weeks as a heatmap (turn to scroll back). Press to open your profile.",
+      "Icon": "static/img/icon-contributions.png",
+      "States": [
+        {
+          "Image": "static/img/key-contributions.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad",
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.githubmonitor.alerts",
+      "Name": "Security Alerts",
+      "Tooltip": "Open Dependabot alerts at or above a severity, for your repositories or one. The count is hidden until you allow it. Press to open the security page.",
+      "Icon": "static/img/icon-alerts.png",
+      "States": [
+        {
+          "Image": "static/img/key-alerts.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.githubmonitor.releases",
+      "Name": "Release Downloads",
+      "Tooltip": "Downloads of a repository's latest (or all) releases, counting only assets that match a pattern. Press to open the release.",
+      "Icon": "static/img/icon-releases.png",
+      "States": [
+        {
+          "Image": "static/img/key-releases.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.githubmonitor.status",
+      "Name": "GitHub Status",
+      "Tooltip": "GitHub's public status page: operational, minor, major or critical, and the affected component. Needs no token. Press to open the status page.",
+      "Icon": "static/img/icon-status.png",
+      "States": [
+        {
+          "Image": "static/img/key-status.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.githubmonitor.budget",
+      "Name": "Token & API Budget",
+      "Tooltip": "Whether the token works, when it expires, and how much of the hourly API budget is left. Press to open the token settings on GitHub.",
+      "Icon": "static/img/icon-budget.png",
+      "States": [
+        {
+          "Image": "static/img/key-budget.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    }
+  ]
+}

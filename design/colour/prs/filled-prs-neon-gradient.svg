@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+<defs><linearGradient id="sdt-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="144" y2="144"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient><filter id="sdt-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="144" height="144" fill="#111418"/>
+<g color="#ffffff" filter="url(#sdt-glow)" transform="translate(0 0) scale(1)">
+
+<path d="M40 32 V112" fill="none" stroke="url(#sdt-gradient)" stroke-width="14"/>
+<g fill="url(#sdt-gradient)"><circle cx="40" cy="30" r="15"/><circle cx="40" cy="114" r="15"/></g>
+<g class="accent" fill="url(#sdt-gradient)">
+  <path d="M104 112 V66 Q104 42 80 42 H74" fill="none" stroke="url(#sdt-gradient)" stroke-width="14"/>
+  <circle cx="104" cy="114" r="15"/>
+  <path d="M86 20 L62 42 L86 64 Z"/>
+</g>
+
+</g>
+</svg>

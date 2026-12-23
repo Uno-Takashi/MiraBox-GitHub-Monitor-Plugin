@@ -30,3 +30,11 @@ Thumbs.db
 coverage.xml
 htmlcov/
 python-coverage-comment-action.txt
+
+# Secrets: never commit tokens (see .specify/memory/constitution.md, principle II)
+credentials.env
+.env
+.env.*
+
+# Local agent settings
+.claude/settings.local.json
