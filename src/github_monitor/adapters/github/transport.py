@@ -112,6 +112,19 @@ class Transport:
             return now + RATE_LIMIT_WAIT
         return min(reset_at, now + MAX_RATE_LIMIT_WAIT)
 
+    def _reset_from(self, h: Mapping[str, str]) -> float:
+        """When a rate limit ends. `retry-after` is relative to now (no clock skew): obeyed as given, at least
+        RATE_LIMIT_WAIT, with no upper cap. `x-ratelimit-reset` is an absolute time by GitHub's clock: clamped."""
+        if "retry-after" in h:
+            try:
+                return self._clock() + max(float(h["retry-after"]), RATE_LIMIT_WAIT)
+            except ValueError:
+                pass
+        try:
+            return self.clamp_reset(float(h["x-ratelimit-reset"]) if "x-ratelimit-reset" in h else None)
+        except ValueError:
+            return self.clamp_reset(None)
+
     def record_budgets(self, budgets: Iterable[Budget], generation: int | None = None) -> None:
         with self._state_lock:
             if generation is not None and generation != self._generation:
@@ -174,7 +187,14 @@ class Transport:
 
     def get_json_with_headers(self, path: str, params: Mapping[str, Any] | None = None, token: str | None = None):
         """(data, headers): for verifying a candidate token, whose answer must not change the stored token's state."""
-        return self._request("GET", gate.API, path, params, None, token)
+        data, headers, _ = self._request("GET", gate.API, path, params, None, token)
+        return data, headers
+
+    def get_json_tracked(self, path: str, params: Mapping[str, Any] | None = None):
+        """(data, generation): for what the caller learns from the answer (`record_budgets(..., generation)`), so an
+        answer to a request sent before a token change is not learnt."""
+        data, _, generation = self._request("GET", gate.API, path, params, None, None)
+        return data, generation
 
     def get_status(self, path: str) -> Any:
         return self._request("GET", gate.STATUS, path, None, None, None)[0]
@@ -182,7 +202,7 @@ class Transport:
     def graphql(self, document: str, variables: Mapping[str, Any] | None = None, token: str | None = None):
         """(data, errors) of a GraphQL query; raises when there is no data at all."""
         body = {"query": document, "variables": dict(variables or {})}
-        answer = self._request("POST", gate.API, "/graphql", None, body, token)[0]
+        answer, _, generation = self._request("POST", gate.API, "/graphql", None, body, token)
         if not isinstance(answer, dict):
             raise Offline("GraphQL: no answer")
         data, errors = answer.get("data"), answer.get("errors") or []
@@ -192,8 +212,6 @@ class Transport:
                 known = self.account_state().budgets
                 reset = self.clamp_reset(next((b.reset_at for b in known if b.resource == "graphql"), None))
                 if token is None:
-                    with self._state_lock:
-                        generation = self._generation
                     self._block("graphql", reset, generation)
                 raise RateLimited("GraphQL rate limit", reset)
             if types & {"FORBIDDEN", "NOT_FOUND", "INSUFFICIENT_SCOPES"}:
@@ -209,8 +227,10 @@ class Transport:
         url = base + path + ("?" + urlencode(params) if params else "")
         data = json.dumps(body).encode() if body is not None else None
         with _REQUEST_LOCK:
-            # Everything that may have changed while this request waited for the lock is read here: a block set by
-            # the answer before, the token, the ETag.
+            # Everything that may have changed while this request waited for the lock is read here: the generation
+            # (first, before the token it belongs to), a block set by the answer before, the token, the ETag.
+            with self._state_lock:
+                generation = self._generation
             until = self._blocked_until(resource) if shared else None
             if until is not None:
                 raise RateLimited("rate limited until the reset", until)
@@ -231,13 +251,11 @@ class Transport:
             cached = self._etags.get(url) if method == "GET" else None
             if cached:
                 headers["If-None-Match"] = cached[0]
-            with self._state_lock:
-                generation = self._generation
             request = urllib.request.Request(url, data=data, headers=headers, method=method)
             learn = shared and destination == gate.API
             raw, answer_headers = self._send(request, url, cached, resource, learn, path == EXPIRY_ENDPOINT, generation)
         try:
-            return (json.loads(raw) if raw else None), answer_headers
+            return (json.loads(raw) if raw else None), answer_headers, generation
         except ValueError as e:
             raise Offline("not JSON") from e
 
@@ -279,18 +297,7 @@ class Transport:
         if code == 401:
             return TokenRejected("HTTP 401: the token is invalid, expired or revoked")
         if code in (403, 429) and (h.get("x-ratelimit-remaining") == "0" or "retry-after" in h or code == 429):
-            reset_at = None
-            if "retry-after" in h:
-                try:
-                    reset_at = self._clock() + float(h["retry-after"])
-                except ValueError:
-                    reset_at = None
-            elif "x-ratelimit-reset" in h:
-                try:
-                    reset_at = float(h["x-ratelimit-reset"])
-                except ValueError:
-                    reset_at = None
-            return RateLimited(f"HTTP {code}: rate limited", self.clamp_reset(reset_at))
+            return RateLimited(f"HTTP {code}: rate limited", self._reset_from(h))
         if code >= 500:
             return Offline(f"HTTP {code}")
         return NoAccess(f"HTTP {code}")

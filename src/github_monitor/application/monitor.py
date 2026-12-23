@@ -114,7 +114,10 @@ class Poller:
             return not self._subscribers
 
     def refresh(self) -> None:
+        """Read again at the next tick; a read still running (for example with the old token) is dropped."""
         with self._lock:
+            self._generation += 1
+            self._busy = False
             self._due = self._registry.clock.monotonic()
             self._failures = 0
 

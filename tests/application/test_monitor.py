@@ -308,3 +308,18 @@ def test_set_up_pollers_look_for_a_token_every_minute():
     assert src.calls == 1
     step(registry, clock, 1)
     assert src.calls == 2 and sub.feed().status == monitor.OK
+
+
+def test_a_read_in_flight_when_the_token_changes_is_dropped():
+    """Third review #1: the old token's 401 that arrives after token_changed() must not leave the key on TOKEN."""
+    runner = Deferred()
+    registry, clock = make(runner=runner)
+    src = Source(TokenRejected("401"), 7)
+    sub = registry.subscribe("k", src, 30, lambda f: None)
+    registry.tick()  # the read with the old token starts...
+    registry.token_changed()  # ...the user connects a new token...
+    runner.run_all()  # ...and the old read's 401 arrives
+    assert sub.feed().status == monitor.LOADING
+    registry.tick()  # the next tick reads again, with the new token
+    runner.run_all()
+    assert sub.feed().status == monitor.OK and sub.feed().value == 7

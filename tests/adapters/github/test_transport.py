@@ -287,8 +287,8 @@ def test_retry_after_and_a_spent_budget_block_too(fake):
         t.get_json("/user")
     with pytest.raises(RateLimited) as info:
         t.get_json("/user")
-    assert info.value.reset_at == clock.now + 30 and len(fake.seen()) == 1
-    clock.now += 31
+    assert info.value.reset_at == clock.now + 60 and len(fake.seen()) == 1  # retry-after 30: at least a minute
+    clock.now += 61
     fake.route(
         "GET",
         "/user",
@@ -558,3 +558,62 @@ def test_answers_of_other_endpoints_do_not_clear_the_expiry(fake):
     t.get_json("/rate_limit")
     t.graphql("{ a }")
     assert t.account_state().expires_at == 1799150400.0
+
+
+# --- third review #2: retry-after is relative (no clock skew) and is obeyed as given -------------------------------
+def test_retry_after_is_obeyed_without_a_cap(fake):
+    clock = Clock()
+    fake.route("GET", "/user", Reply({}, 429, {"retry-after": "7200"}))
+    t = make(fake, clock=clock)
+    with pytest.raises(RateLimited) as info:
+        t.get_json("/user")
+    assert info.value.reset_at == clock.now + 7200
+    clock.now += 3601
+    with pytest.raises(RateLimited):
+        t.get_json("/user")  # still blocked after an hour
+    assert len(fake.seen()) == 1
+
+
+def test_a_short_retry_after_waits_at_least_a_minute(fake):
+    clock = Clock()
+    fake.route("GET", "/user", Reply({}, 403, {"retry-after": "5"}))
+    with pytest.raises(RateLimited) as info:
+        make(fake, clock=clock).get_json("/user")
+    assert info.value.reset_at == clock.now + 60
+
+
+# --- third review #3: the generation is read before the token and carried to what is learnt afterwards -------------
+def test_a_rate_limit_answer_after_reset_account_is_not_recorded(fake):
+    from github_monitor.adapters.github.gateway import GitHubGateway
+
+    clock = Clock()
+    holder = {}
+
+    def spent(rec):
+        holder["t"].reset_account()  # the token changed while /rate_limit was on its way
+        return Reply({"resources": {"core": {"limit": 5000, "remaining": 0, "reset": int(clock.now + 600)}}})
+
+    fake.route("GET", "/rate_limit", spent)
+    fake.route("GET", "/user", Reply({"login": "new"}))
+    t = make(fake, clock=clock)
+    holder["t"] = t
+    GitHubGateway(t).rate_limit()
+    assert t.account_state().budgets == ()
+    assert t.get_json("/user") == {"login": "new"}  # the old token's spent budget does not block the new one
+
+
+def test_a_graphql_rate_limit_after_reset_account_does_not_block(fake):
+    clock = Clock()
+    holder = {}
+
+    def limited(rec):
+        holder["t"].reset_account()
+        return Reply({"data": None, "errors": [{"type": "RATE_LIMITED"}]})
+
+    fake.route("POST", "/graphql", limited)
+    t = make(fake, clock=clock)
+    holder["t"] = t
+    with pytest.raises(RateLimited):
+        t.graphql("{ a }")
+    fake.route("POST", "/graphql", Reply({"data": {"a": 1}}))
+    assert t.graphql("{ a }")[0] == {"a": 1}

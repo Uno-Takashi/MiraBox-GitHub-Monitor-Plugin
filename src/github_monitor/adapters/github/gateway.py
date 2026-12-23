@@ -224,7 +224,8 @@ class GitHubGateway:
         return ReleaseInfo(f"https://github.com/{full_name}/releases", tuple(every))
 
     def rate_limit(self) -> list[Budget]:
-        data = self._t.get_json("/rate_limit") or {}
+        data, generation = self._t.get_json_tracked("/rate_limit")
+        data = data or {}
         budgets = []
         for resource in ("core", "graphql"):
             r = (data.get("resources") or {}).get(resource)
@@ -232,5 +233,5 @@ class GitHubGateway:
                 budgets.append(
                     Budget(resource, _int(r.get("limit")), _int(r.get("remaining")), float(_int(r.get("reset"))))
                 )
-        self._t.record_budgets(budgets)
+        self._t.record_budgets(budgets, generation)
         return budgets
