@@ -228,7 +228,7 @@ No probe used a fine-grained token: none exists for this plugin yet (creating on
 
 - Verified on the real service: every endpoint above with a classic token; 304s are free; GraphQL costs and
   timings; counting notifications through the `Link` header; the calendar's time zone.
-- Verified with fakes (2026-12-23, 472 tests, 98 % branch coverage): every request shape against a local fake
+- Verified with fakes (2026-12-23, 511 tests, 98 % branch coverage): every request shape against a local fake
   GitHub server built from the documented and probed shapes; the request gate; the token only in API requests and
   nowhere in messages, logs or pictures; private names hidden; the whole plugin (`main.py`) between a fake Stream
   Dock and the fake server; the skill's `fake-streamdock.mjs` run on the simulated GitHub (every action, exact sizes).
@@ -238,7 +238,9 @@ No probe used a fine-grained token: none exists for this plugin yet (creating on
 - Not verified: the same calls with a **fine-grained** token (especially GraphQL `statusCheckRollup`, GraphQL
   search, `vulnerabilityAlerts` and private contributions); the plugin on the N4 Pro E (task T073, with the user);
   the GitHub App device flow (no app registered); `keyring` against the real Windows Credential Manager and macOS
-  Keychain inside the frozen binaries; macOS altogether; `touchTap` on the device (upstream-only). Pages open with
+  Keychain inside the frozen binaries; macOS altogether; `touchTap` on the device (upstream-only); whether GitHub
+  sends `github-authentication-token-expiration` on every authenticated answer (the plugin reads it from any answer but
+  clears it only from `GET /user` answers; check `/user`, `/rate_limit` and `/graphql` headers in T073). Pages open with
   Python's `webbrowser` (no upstream-only `openUrl`); a wake from sleep is detected from the wall clock (no
   upstream-only `systemDidWakeUp`).
 

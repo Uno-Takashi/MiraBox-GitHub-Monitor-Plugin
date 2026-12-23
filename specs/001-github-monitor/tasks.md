@@ -3,7 +3,7 @@
 **Input**: [spec.md](./spec.md), [plan.md](./plan.md), [research.md](./research.md), [data-model.md](./data-model.md),
 [contracts/](./contracts/), [design.md](./design.md), [quickstart.md](./quickstart.md)
 
-**Status (2026-12-23)**: T001-T071 and T075-T083 done (472 tests, 98 % branch coverage, ruff clean); T072-T074 need the
+**Status (2026-12-23)**: T001-T071 and T075-T090 done (511 tests, 98 % branch coverage, ruff clean); T072-T074 need the
 user.
 
 **Tests**: required (constitution principle IV, FR-024): in every phase the test tasks come first and must fail
@@ -145,6 +145,16 @@ Added after the independent review of pull request #1; tests first, each failing
 - [x] T081 One repository-list read for concurrent readers; the ETag is looked up inside the request lock (`application/feeds.py`, `transport.py`)
 - [x] T082 [US7] Dependabot alerts are paged beyond 100 per repository (`ALERTS_PAGE`; `adapters/github/queries.py`, `gateway.py`)
 - [x] T083 "No token" is looked up again on each read; the documents say that no v1 endpoint sends `X-Poll-Interval` (constitution 1.0.1, plan, research) (`main.py`)
+
+### Re-review of PR #1 (2026-12-23)
+
+- [x] T084 [US11] The rate-limit block and the token are read inside the request lock, so requests already waiting see a block set meanwhile (`transport.py`; six concurrent pollers, one request)
+- [x] T085 [US11] A reset time already past by this computer's clock blocks for 60 s, one hours away for at most an hour, in the transport and the pollers (`transport.py`, `application/monitor.py`)
+- [x] T086 Answers to requests sent before a token change are not learnt: generation counters in the transport and the feeds (repository list, login)
+- [x] T087 [US1] Only runs that count (not pull request or fork runs) make the CI key poll every 10 s (`application/feeds.py`)
+- [x] T088 Pollers in SET UP look for a token every 60 s without any request (`application/monitor.py`)
+- [x] T089 The token's expiry is cleared only by an answer of `GET /user` without the header (other endpoints are not relied on to send it); to confirm on the real service in T073
+- [x] T090 Documents: plan (allowed base URLs), test counts, constitution 1.1.0
 
 ## Dependencies & Execution Order
 

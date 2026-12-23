@@ -115,4 +115,4 @@ expanded guidance, PATCH for wording) and a note in the pull request. Every plan
 its Constitution Check; reviews of pull requests check the request gate, the never-send list and the privacy
 defaults. Runtime guidance for agents lives in `AGENTS.md`.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
+**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
