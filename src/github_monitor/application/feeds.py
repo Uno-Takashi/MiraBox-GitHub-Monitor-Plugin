@@ -67,6 +67,7 @@ class Feeds:
         self._refresh_lock = threading.Lock()  # one repository-list read at a time: concurrent readers wait for it
         self._repos: tuple[float, list[Repo]] | None = None
         self._login: str | None = None
+        self._generation = 0  # bumped by invalidate(): a read that began with the old token is not kept
 
     # --- shared reads ---
     def _token(self) -> None:
@@ -77,6 +78,7 @@ class Feeds:
         """Forget what depends on the token (a token was connected or removed), including what the transport learnt
         about the old one (its expiry, budgets and rate-limit blocks)."""
         with self._lock:
+            self._generation += 1
             self._repos = None
             self._login = None
         self.github.reset_account()
@@ -101,6 +103,8 @@ class Feeds:
 
     def _read_repositories(self) -> list[Repo]:
         now = self._clock.monotonic()
+        with self._lock:
+            generation = self._generation
         repos = [
             r
             if r.archived
@@ -116,7 +120,8 @@ class Feeds:
             for r in self.github.repositories()
         ]
         with self._lock:
-            self._repos = (now, repos)
+            if generation == self._generation:
+                self._repos = (now, repos)
         return repos
 
     def login(self) -> str:
@@ -124,9 +129,11 @@ class Feeds:
         with self._lock:
             if self._login:
                 return self._login
+            generation = self._generation
         login = self.github.viewer().login
         with self._lock:
-            self._login = login
+            if generation == self._generation:
+                self._login = login
         return login
 
     def cached_repositories(self) -> list[Repo] | None:
@@ -155,7 +162,8 @@ class Feeds:
             return self.github.runs(repo, branch or self.default_branch(repo))
 
         def adapt(runs, base):
-            return INTERVAL["runs-active"] if any(r.status in ci.ACTIVE for r in runs or ()) else base
+            counted = any(r.status in ci.ACTIVE and ci.belongs(r, repo) for r in runs or ())
+            return INTERVAL["runs-active"] if counted else base
 
         return self.registry.subscribe(f"runs:{repo}:{branch}", fetch, INTERVAL["runs"], callback, adapt)
 

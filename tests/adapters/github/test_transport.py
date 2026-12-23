@@ -100,7 +100,7 @@ def test_error_mapping(fake, reply, error):
 def test_rate_limit_reset_times(fake):
     fake.route("GET", "/user", Reply({}, 403, {"x-ratelimit-remaining": "0", "x-ratelimit-reset": "1900000000"}))
     with pytest.raises(RateLimited) as info:
-        make(fake).get_json("/user")
+        make(fake, clock=lambda: 1900000000.0 - 600).get_json("/user")  # the reset is ten minutes away
     assert info.value.reset_at == 1900000000.0
     fake.route("GET", "/user", Reply({}, 429, {"retry-after": "120"}))
     before = time.time()
@@ -439,3 +439,122 @@ def test_concurrent_identical_reads_reuse_the_etag(fake):
     sent = fake.seen()
     assert len(sent) == 3 and "if-none-match" not in sent[0].headers
     assert all("if-none-match" in r.headers for r in sent[1:])
+
+
+# --- re-review #1: requests already waiting for the lock see a block that was set meanwhile -------------------------
+def test_requests_queued_on_the_lock_see_a_new_block(fake):
+    clock = Clock()
+
+    def limited(rec):
+        time.sleep(0.2)  # the other pollers queue on the request lock meanwhile
+        return Reply({}, 403, {"retry-after": "60", "x-ratelimit-resource": "core"})
+
+    fake.route("GET", "/user", limited)
+    t = make(fake, clock=clock)
+    errors = []
+
+    def poll():
+        try:
+            t.get_json("/user")
+        except RateLimited as e:
+            errors.append(e)
+
+    threads = [threading.Thread(target=poll) for _ in range(6)]
+    for th in threads:
+        th.start()
+        time.sleep(0.01)
+    for th in threads:
+        th.join()
+    assert len(fake.seen()) == 1 and len(errors) == 6
+
+
+# --- re-review #2: a reset time skewed by the local clock is clamped ----------------------------------------------
+def test_a_reset_in_the_past_still_blocks_for_a_minute(fake):
+    clock = Clock()
+    past = int(clock.now - 500)  # this computer's clock runs ahead of GitHub's
+    fake.route("GET", "/user", Reply({}, 403, {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(past)}))
+    t = make(fake, clock=clock)
+    with pytest.raises(RateLimited) as info:
+        t.get_json("/user")
+    assert info.value.reset_at == clock.now + 60
+    with pytest.raises(RateLimited):
+        t.get_json("/user")
+    assert len(fake.seen()) == 1
+
+
+def test_a_reset_hours_away_is_capped_at_an_hour(fake):
+    clock = Clock()
+    far = int(clock.now + 10 * 3600)  # this computer's clock runs behind
+    fake.route("GET", "/user", Reply({}, 403, {"x-ratelimit-remaining": "0", "x-ratelimit-reset": str(far)}))
+    t = make(fake, clock=clock)
+    with pytest.raises(RateLimited) as info:
+        t.get_json("/user")
+    assert info.value.reset_at == clock.now + 3600
+    clock.now += 3601
+    fake.route("GET", "/user", Reply({}))
+    t.get_json("/user")
+
+
+def test_a_spent_budget_with_a_past_reset_blocks_for_a_minute(fake):
+    clock = Clock()
+    fake.route(
+        "GET",
+        "/user",
+        Reply(
+            {},
+            headers={
+                "x-ratelimit-limit": "5000",
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": str(int(clock.now - 30)),
+            },
+        ),
+    )
+    t = make(fake, clock=clock)
+    t.get_json("/user")
+    with pytest.raises(RateLimited) as info:
+        t.get_json("/user")
+    assert info.value.reset_at == clock.now + 60 and len(fake.seen()) == 1
+
+
+# --- re-review #3: an answer to a request sent with the old token does not bring its state back ----------------------
+def test_an_answer_that_arrives_after_reset_account_is_not_learnt(fake):
+    clock = Clock()
+    holder = {}
+
+    def answer_after_the_token_changed(rec):
+        holder["t"].reset_account()  # the user connected another token while this request was on its way
+        return Reply(
+            {},
+            403,
+            {
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-limit": "5000",
+                "x-ratelimit-reset": str(int(clock.now + 600)),
+                "github-authentication-token-expiration": "2027-01-05 12:00:00 UTC",
+            },
+        )
+
+    fake.route("GET", "/user", answer_after_the_token_changed)
+    t = make(fake, clock=clock)
+    holder["t"] = t
+    with pytest.raises(RateLimited):
+        t.get_json("/user")
+    assert t.account_state().expires_at is None and t.account_state().budgets == ()
+    fake.route("GET", "/user", Reply({"login": "new"}))
+    assert t.get_json("/user") == {"login": "new"}  # not blocked by the old token's limit
+
+
+# --- re-review #7: only the endpoint the expiry was read from clears it ---------------------------------------------
+def test_answers_of_other_endpoints_do_not_clear_the_expiry(fake):
+    fake.route(
+        "GET",
+        "/user",
+        Reply({"login": "me"}, headers={"github-authentication-token-expiration": "2027-01-05 12:00:00 UTC"}),
+    )
+    fake.route("GET", "/rate_limit", Reply({"resources": {}}))
+    fake.route("POST", "/graphql", Reply({"data": {"a": 1}}))
+    t = make(fake)
+    t.get_json("/user")
+    t.get_json("/rate_limit")
+    t.graphql("{ a }")
+    assert t.account_state().expires_at == 1799150400.0

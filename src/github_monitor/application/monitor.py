@@ -6,8 +6,11 @@ the budget factor when an hourly budget runs low), and hands every new `Feed` to
 last one leaves; a read that was running then is dropped. Failures keep the last value:
 
 - offline (network, timeout, 5xx, anything unexpected): retry after 30 s, doubling to MAX_BACKOFF;
-- rate-limited: no read before the reset GitHub announced (a minute when it did not);
-- token rejected, no token, or a refused request: no read until `token_changed()`;
+- rate-limited: no read before the reset GitHub announced (a minute when it did not or when it is already past by
+  this computer's clock; at most an hour);
+- no token: look again every SETUP_RETRY seconds (no network: the fetch stops before any request), so a token that
+  appears later (a credentials.env written while Stream Dock runs) is found;
+- token rejected or a refused request: no read until `token_changed()`;
 - no access: retry every NO_ACCESS_RETRY seconds.
 
 The registry's `tick()` (every second, from the plugin's timer) starts the reads that are due on the task runner;
@@ -40,6 +43,8 @@ FIRST_BACKOFF = 30.0
 MAX_BACKOFF = 900.0
 NO_ACCESS_RETRY = 600.0
 RATE_LIMIT_WAIT = 60.0
+MAX_RATE_LIMIT_WAIT = 3600.0
+SETUP_RETRY = 60.0
 SLEEP_JUMP = 60.0  # seconds the wall clock may run ahead of the ticks before it counts as a wake from sleep
 TICK_KEY = "github-monitor:tick"
 
@@ -158,10 +163,13 @@ class Poller:
         if kind not in (SETUP, TOKEN, RATE_LIMITED, NO_ACCESS, REFUSED):
             kind = OFFLINE
         reset_at = e.reset_at if isinstance(e, RateLimited) else None
-        if kind in (SETUP, TOKEN, REFUSED):
+        if kind in (TOKEN, REFUSED):
             delay = math.inf
+        elif kind == SETUP:
+            delay = SETUP_RETRY
         elif kind == RATE_LIMITED:
-            delay = max(1.0, reset_at - clock.time()) if reset_at else RATE_LIMIT_WAIT
+            wait = (reset_at - clock.time()) if reset_at else 0.0
+            delay = min(wait, MAX_RATE_LIMIT_WAIT) if wait > 0 else RATE_LIMIT_WAIT
         elif kind == NO_ACCESS:
             delay = NO_ACCESS_RETRY
         else:

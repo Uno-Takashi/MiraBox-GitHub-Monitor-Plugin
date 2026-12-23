@@ -49,7 +49,9 @@ TIMEOUT = 10.0
 
 _LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 _REQUEST_LOCK = threading.Lock()  # one request at a time in the whole process
-RATE_LIMIT_WAIT = 60.0  # seconds to wait after a rate limit that names no reset
+RATE_LIMIT_WAIT = 60.0  # seconds to wait after a rate limit that names no reset, or a reset already past
+MAX_RATE_LIMIT_WAIT = 3600.0  # at most this long, whatever reset is announced (GitHub's budgets reset hourly)
+EXPIRY_ENDPOINT = "/user"  # the answers the token's expiry is read from (and cleared by, when the header is missing)
 
 
 def base_url(value: str, default: str) -> str:
@@ -90,6 +92,7 @@ class Transport:
         self._budgets: dict[str, Budget] = {}
         self._expires_at: float | None = None
         self._blocked: dict[str, float] = {}  # resource ("core", "graphql") -> no request before this time
+        self._generation = 0  # bumped by reset_account(): answers to requests sent before are not learnt
         context = ssl.create_default_context(cafile=certifi.where())
         self._opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context), _NoRedirect())
 
@@ -101,23 +104,37 @@ class Transport:
     def budget_factor(self) -> float:
         return slowdown(self.account_state().budgets)
 
-    def record_budgets(self, budgets: Iterable[Budget]) -> None:
+    def clamp_reset(self, reset_at: float | None) -> float:
+        """A reset time as this computer's clock should wait for it: not already past (the local clock may run
+        ahead of GitHub's), nor hours away (it may run behind)."""
+        now = self._clock()
+        if reset_at is None or reset_at <= now:
+            return now + RATE_LIMIT_WAIT
+        return min(reset_at, now + MAX_RATE_LIMIT_WAIT)
+
+    def record_budgets(self, budgets: Iterable[Budget], generation: int | None = None) -> None:
         with self._state_lock:
+            if generation is not None and generation != self._generation:
+                return  # learnt with a token that has been replaced since
             for b in budgets:
                 self._budgets[b.resource] = b
-                if b.remaining <= 0 and b.reset_at > self._clock():
-                    self._blocked[b.resource] = max(self._blocked.get(b.resource, 0.0), b.reset_at)
+                if b.remaining <= 0:
+                    until = self.clamp_reset(b.reset_at)
+                    self._blocked[b.resource] = max(self._blocked.get(b.resource, 0.0), until)
 
     def reset_account(self) -> None:
-        """The token changed: forget its expiry, its budgets and its rate-limit blocks."""
+        """The token changed: forget its expiry, its budgets and its rate-limit blocks, and ignore what answers to
+        requests sent before bring."""
         with self._state_lock:
+            self._generation += 1
             self._expires_at = None
             self._budgets.clear()
             self._blocked.clear()
 
-    def _block(self, resource: str, until: float) -> None:
+    def _block(self, resource: str, until: float, generation: int) -> None:
         with self._state_lock:
-            self._blocked[resource] = max(self._blocked.get(resource, 0.0), until)
+            if generation == self._generation:
+                self._blocked[resource] = max(self._blocked.get(resource, 0.0), until)
 
     def _blocked_until(self, resource: str | None) -> float | None:
         if resource is None:
@@ -129,9 +146,10 @@ class Transport:
                 return None
             return until
 
-    def _learn(self, headers: Mapping[str, str], answered: bool) -> None:
-        """Budgets and the token's expiry from an answer to the stored token (`answered`: a 2xx with a body, whose
-        missing expiry header means the token has none)."""
+    def _learn(self, headers: Mapping[str, str], clears_expiry: bool, generation: int) -> None:
+        """Budgets and the token's expiry from an answer to the stored token. `clears_expiry`: a 2xx answer of
+        EXPIRY_ENDPOINT, whose missing expiry header means the token has none (other endpoints are not relied on to
+        send the header)."""
         h = {k.lower(): v for k, v in headers.items()}
         try:
             if "x-ratelimit-remaining" in h and "x-ratelimit-limit" in h:
@@ -141,13 +159,14 @@ class Transport:
                     int(h["x-ratelimit-remaining"]),
                     float(h.get("x-ratelimit-reset", "0")),
                 )
-                self.record_budgets([b])
+                self.record_budgets([b], generation)
         except ValueError:
             pass
         expires = parse_expiration(h.get("github-authentication-token-expiration"))
-        if expires is not None or answered:
+        if expires is not None or clears_expiry:
             with self._state_lock:
-                self._expires_at = expires
+                if generation == self._generation:
+                    self._expires_at = expires
 
     # --- requests ---
     def get_json(self, path: str, params: Mapping[str, Any] | None = None, token: str | None = None) -> Any:
@@ -171,10 +190,11 @@ class Transport:
             types = {str(e.get("type", "")) for e in errors if isinstance(e, dict)}
             if "RATE_LIMITED" in types:
                 known = self.account_state().budgets
-                reset = next((b.reset_at for b in known if b.resource == "graphql" and b.reset_at > self._clock()),
-                             self._clock() + RATE_LIMIT_WAIT)  # fmt: skip
+                reset = self.clamp_reset(next((b.reset_at for b in known if b.resource == "graphql"), None))
                 if token is None:
-                    self._block("graphql", reset)
+                    with self._state_lock:
+                        generation = self._generation
+                    self._block("graphql", reset, generation)
                 raise RateLimited("GraphQL rate limit", reset)
             if types & {"FORBIDDEN", "NOT_FOUND", "INSUFFICIENT_SCOPES"}:
                 raise NoAccess("GraphQL: no access")
@@ -185,45 +205,51 @@ class Transport:
         gate.check(method, destination, path, body["query"] if body else None)
         shared = token_override is None  # the stored token's request: its answers update the shared state
         resource = None if destination != gate.API else ("graphql" if path == "/graphql" else "core")
-        until = self._blocked_until(resource) if shared else None
-        if until is not None:
-            raise RateLimited("rate limited until the reset", until)
         base = self.api_url if destination == gate.API else self.status_url
         url = base + path + ("?" + urlencode(params) if params else "")
-        headers = {"User-Agent": USER_AGENT}
-        if destination == gate.API:
-            token = token_override or self._token()
-            if not token:
-                raise NotConfigured()
-            headers.update({
-                "Authorization": f"Bearer {token}",
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": API_VERSION,
-            })  # fmt: skip
-        else:
-            headers["Accept"] = "application/json"
-        data = None
-        if body is not None:
-            data = json.dumps(body).encode()
-            headers["Content-Type"] = "application/json"
-        with _REQUEST_LOCK:  # the ETag is looked up here, so a request that waited reuses what the one before learnt
+        data = json.dumps(body).encode() if body is not None else None
+        with _REQUEST_LOCK:
+            # Everything that may have changed while this request waited for the lock is read here: a block set by
+            # the answer before, the token, the ETag.
+            until = self._blocked_until(resource) if shared else None
+            if until is not None:
+                raise RateLimited("rate limited until the reset", until)
+            headers = {"User-Agent": USER_AGENT}
+            if destination == gate.API:
+                token = token_override or self._token()
+                if not token:
+                    raise NotConfigured()
+                headers.update({
+                    "Authorization": f"Bearer {token}",
+                    "Accept": "application/vnd.github+json",
+                    "X-GitHub-Api-Version": API_VERSION,
+                })  # fmt: skip
+            else:
+                headers["Accept"] = "application/json"
+            if data is not None:
+                headers["Content-Type"] = "application/json"
             cached = self._etags.get(url) if method == "GET" else None
             if cached:
                 headers["If-None-Match"] = cached[0]
+            with self._state_lock:
+                generation = self._generation
             request = urllib.request.Request(url, data=data, headers=headers, method=method)
-            raw, answer_headers = self._send(request, url, cached, resource, shared and destination == gate.API)
+            learn = shared and destination == gate.API
+            raw, answer_headers = self._send(request, url, cached, resource, learn, path == EXPIRY_ENDPOINT, generation)
         try:
             return (json.loads(raw) if raw else None), answer_headers
         except ValueError as e:
             raise Offline("not JSON") from e
 
-    def _send(self, request, url: str, cached, resource: str | None, learn: bool):
+    def _send(
+        self, request, url: str, cached, resource: str | None, learn: bool, expiry_endpoint: bool, generation: int
+    ):
         try:
             with self._opener.open(request, timeout=self._timeout) as response:
                 headers = dict(response.headers)
                 raw = response.read()
                 if learn:
-                    self._learn(headers, answered=bool(raw))
+                    self._learn(headers, clears_expiry=expiry_endpoint and bool(raw), generation=generation)
                 etag = response.headers.get("ETag")
                 if etag and request.get_method() == "GET":
                     self._etags[url] = (etag, raw)
@@ -233,13 +259,13 @@ class Transport:
         except urllib.error.HTTPError as e:
             headers = dict(e.headers or {})
             if learn:
-                self._learn(headers, answered=False)
+                self._learn(headers, clears_expiry=False, generation=generation)
             if e.code == 304 and cached:
                 return cached[1], headers
             error = self._error(e.code, headers)
             if isinstance(error, RateLimited) and learn and resource:
                 named = {k.lower(): v for k, v in headers.items()}.get("x-ratelimit-resource", resource)
-                self._block(named, error.reset_at or self._clock() + RATE_LIMIT_WAIT)
+                self._block(named, error.reset_at, generation)
             raise error from None
         except GitHubError:
             raise
@@ -264,7 +290,7 @@ class Transport:
                     reset_at = float(h["x-ratelimit-reset"])
                 except ValueError:
                     reset_at = None
-            return RateLimited(f"HTTP {code}: rate limited", reset_at)
+            return RateLimited(f"HTTP {code}: rate limited", self.clamp_reset(reset_at))
         if code >= 500:
             return Offline(f"HTTP {code}")
         return NoAccess(f"HTTP {code}")

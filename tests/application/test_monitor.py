@@ -163,7 +163,7 @@ def test_rate_limit_without_a_reset_waits_a_minute():
     assert src.calls == 2
 
 
-@pytest.mark.parametrize("error", [TokenRejected("401"), NotConfigured(), RequestRefused("x")])
+@pytest.mark.parametrize("error", [TokenRejected("401"), RequestRefused("x")])
 def test_token_problems_stop_until_the_token_changes(error):
     registry, clock = make()
     src = Source(error, 1)
@@ -278,3 +278,33 @@ def test_unexpected_errors_log_only_their_type():
     registry.tick()
     assert sub.feed().status == monitor.OFFLINE and sub.feed().error == "UnicodeEncodeError"
     assert all("SECRET" not in m and "Bearer" not in m for _, m in log.lines)
+
+
+def test_a_reset_in_the_past_or_hours_away_is_clamped():
+    """Re-review #2: a skewed clock never makes a poller retry every second or wait for hours."""
+    registry, clock = make()
+    src = Source(RateLimited("x", reset_at=clock.time() - 500), 1)
+    registry.subscribe("k", src, 10, lambda f: None)
+    registry.tick()
+    step(registry, clock, monitor.RATE_LIMIT_WAIT - 1)
+    assert src.calls == 1
+    step(registry, clock, 1)
+    assert src.calls == 2
+    registry2, clock2 = make()
+    src2 = Source(RateLimited("x", reset_at=clock2.time() + 10 * 3600), 1)
+    registry2.subscribe("k", src2, 10, lambda f: None)
+    registry2.tick()
+    step(registry2, clock2, monitor.MAX_RATE_LIMIT_WAIT)
+    assert src2.calls == 2
+
+
+def test_set_up_pollers_look_for_a_token_every_minute():
+    """Re-review #5: a token that appears later (credentials.env written while Stream Dock runs) is found."""
+    registry, clock = make()
+    src = Source(NotConfigured(), 1)
+    sub = registry.subscribe("k", src, 10, lambda f: None)
+    registry.tick()
+    step(registry, clock, monitor.SETUP_RETRY - 1)
+    assert src.calls == 1
+    step(registry, clock, 1)
+    assert src.calls == 2 and sub.feed().status == monitor.OK

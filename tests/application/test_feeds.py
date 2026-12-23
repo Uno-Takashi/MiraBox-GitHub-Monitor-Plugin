@@ -146,3 +146,46 @@ def test_overview_ignores_fork_pull_request_runs():
     sub = f.overview(lambda x: None)
     registry.tick()
     assert sub.feed().value.ci["me/a"].state == ci.PASS
+
+
+def test_a_list_read_with_the_old_token_is_not_kept():
+    """Re-review #3: a repository list that was on its way when the token changed is dropped."""
+    f, gh, registry, clock, _ = make()
+    original = gh.repositories
+
+    def changed_meanwhile():
+        found = original()
+        f.invalidate()  # the user connected another token during the read
+        return found
+
+    gh.repositories = changed_meanwhile
+    f.repositories()
+    gh.repositories = original
+    assert f.cached_repositories() is None
+    f.repositories()
+    assert f.cached_repositories() is not None
+
+
+def test_a_login_read_with_the_old_token_is_not_kept():
+    f, gh, registry, clock, _ = make()
+    original = gh.viewer
+
+    def changed_meanwhile(token=None):
+        v = original(token)
+        f.invalidate()
+        return v
+
+    gh.viewer = changed_meanwhile
+    f.login()
+    assert f.cached_login() is None
+
+
+def test_fork_runs_do_not_speed_polling_up():
+    """Re-review #4: only runs that count make the CI key poll every 10 s."""
+    from github_monitor.domain.ci import Run
+
+    fork = Run(9, "f", "in_progress", None, "u9", ".github/workflows/t.yml", "x", "y", "pull_request", "s/a")
+    f, gh, registry, clock, _ = make(run_table={"me/a": [fork, run()]})
+    f.runs("me/a", "", lambda x: None)
+    registry.tick()
+    assert registry.poller_for("runs:me/a:")._due - clock.monotonic() == feeds_mod.INTERVAL["runs"]
