@@ -71,8 +71,9 @@ to change code, issues, runs or notification state.
 
 - The user's hourly API budget is shared with every other tool acting for them (the GitHub CLI, agents). The
   plugin MUST use conditional requests where GitHub offers them, send requests one at a time, obey
-  `retry-after`, `x-ratelimit-reset` and `X-Poll-Interval`, slow down when less than 20 % of a budget remains,
-  and stop polling for controls that are not visible.
+  `retry-after`, `x-ratelimit-reset` and, where an endpoint sends it, `X-Poll-Interval`, send nothing to a
+  rate-limited resource before its reset, slow down when less than 20 % of a budget remains, and stop polling for
+  controls that are not visible.
 - After any failure the last value stays on screen, marked stale; the plugin never retries in a tight loop.
 
 ### VII. Verified facts only
@@ -114,4 +115,4 @@ expanded guidance, PATCH for wording) and a note in the pull request. Every plan
 its Constitution Check; reviews of pull requests check the request gate, the never-send list and the privacy
 defaults. Runtime guidance for agents lives in `AGENTS.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22
+**Version**: 1.0.1 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23

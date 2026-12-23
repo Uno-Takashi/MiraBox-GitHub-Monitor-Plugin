@@ -3,7 +3,7 @@
 **Input**: [spec.md](./spec.md), [plan.md](./plan.md), [research.md](./research.md), [data-model.md](./data-model.md),
 [contracts/](./contracts/), [design.md](./design.md), [quickstart.md](./quickstart.md)
 
-**Status (2026-12-23)**: T001-T071 done (472 tests, 98 % branch coverage, ruff clean); T072-T074 need the
+**Status (2026-12-23)**: T001-T071 and T075-T083 done (472 tests, 98 % branch coverage, ruff clean); T072-T074 need the
 user.
 
 **Tests**: required (constitution principle IV, FR-024): in every phase the test tasks come first and must fail
@@ -131,6 +131,20 @@ Implementation:
 - [ ] T072 [S14] Build the Windows binary and install it into MiraBox Stream Dock (only with the user's consent). Open: needs the user's consent and a Windows build (CI or the Windows `uv.exe`)
 - [ ] T073 [S16] Check every story on the N4 Pro E with the user and a real fine-grained token; record the results in `research.md`. Open: needs the user, the device and the user's own token
 - [ ] T074 [S15] Release v0.1.0 (only when the user asks). Open: not asked for; nothing is pushed
+
+## Phase 14: Review fixes (PR #1, 2026-12-23)
+
+Added after the independent review of pull request #1; tests first, each failing before its fix.
+
+- [x] T075 [US1] Runs of pull request events and of another head repository (a fork's `main`) do not count for the branch; 50 runs per page (`domain/ci.py`, `adapters/github/gateway.py`; `tests/domain/test_ci.py`, `tests/adapters/github/test_gateway.py`, `tests/application/test_feeds.py`, `tests/adapters/streamdock/test_actions.py`)
+- [x] T076 [US11] A rate limit blocks its resource (`core`, `graphql`) for every poller until the reset, from 403/429, `retry-after`, a spent budget and GraphQL `RATE_LIMITED` with the learnt reset (`adapters/github/transport.py`; `tests/adapters/github/test_transport.py`)
+- [x] T077 The token's expiry is cleared by an answer without the header and forgotten with the token; verifying a candidate changes no shared state and the inspector answers with the candidate's expiry (`transport.py`, `gateway.py`, `application/feeds.py`, `inspector.py`)
+- [x] T078 The API base may only be `https://api.github.com` or http on loopback (`transport.py`)
+- [x] T079 Redirects are not followed, tested with two fake servers (`tests/adapters/github/test_transport.py`)
+- [x] T080 Token characters are checked before any request; the inspector's jobs catch everything, answer with a generic error and log types only; header-encoding errors are offline without their text; credential-store calls run off the WebSocket thread; unexpected poller errors are named by type (`application/account.py`, `inspector.py`, `transport.py`, `application/monitor.py`)
+- [x] T081 One repository-list read for concurrent readers; the ETag is looked up inside the request lock (`application/feeds.py`, `transport.py`)
+- [x] T082 [US7] Dependabot alerts are paged beyond 100 per repository (`ALERTS_PAGE`; `adapters/github/queries.py`, `gateway.py`)
+- [x] T083 "No token" is looked up again on each read; the documents say that no v1 endpoint sends `X-Poll-Interval` (constitution 1.0.1, plan, research) (`main.py`)
 
 ## Dependencies & Execution Order
 

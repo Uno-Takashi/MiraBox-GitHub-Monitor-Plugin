@@ -56,9 +56,13 @@ decisions approved by the user on 2026-12-23. Figures about the user's account a
 
 ### CI state from the Actions workflow-runs API
 
-- **Decision**: read `GET /repos/{owner}/{repo}/actions/runs?branch=<default>&exclude_pull_requests=true&per_page=20`
-  with `If-None-Match`; group runs by the newest `head_sha`; the worst conclusion wins; `skipped` and `neutral`
-  are ignored.
+- **Decision**: read `GET /repos/{owner}/{repo}/actions/runs?branch=<default>&exclude_pull_requests=true&per_page=50`
+  with `If-None-Match`; drop runs of pull request events and runs whose `head_repository.full_name` is another
+  repository; group the rest by the newest `head_sha`; the worst conclusion wins; `skipped` and `neutral` are
+  ignored. (Corrected 2026-12-23 after the review of PR #1: `branch` matches `head_branch`, which for a pull request
+  from a fork is the fork's branch name, so a first-time contributor's PR from its own `main`, waiting for approval
+  as `action_required`, showed FAIL for `main`; `exclude_pull_requests` only empties the runs' `pull_requests`
+  lists. 50 per page leaves room for the branch's own runs among such pull request runs, at the same cost.)
 - **Rationale**: works with a fine-grained token (Actions: read); the newest run of a probed repository was a
   skipped helper workflow, so the newest run alone is misleading; the legacy combined status said `pending` with
   0 statuses on a repository that only uses Actions.
@@ -79,9 +83,11 @@ decisions approved by the user on 2026-12-23. Figures about the user's account a
 
 ### Polling with conditional requests, no webhooks
 
-- **Decision**: poll serially with ETags / `If-Modified-Since`, obey `retry-after`, `x-ratelimit-reset` and
-  `X-Poll-Interval`, slow down below 20 % of a budget, stop polling hidden controls, refresh at once after
-  `systemDidWakeUp` (upstream) or a detected clock jump.
+- **Decision**: poll serially with ETags, obey `retry-after` and `x-ratelimit-reset`, block every request of a
+  rate-limited resource (`core` or `graphql`) until its reset before anything is sent (a spent budget in an answer
+  blocks too), slow down below 20 % of a budget, stop polling hidden controls, refresh at once after a detected clock
+  jump (sleep). None of the v1 endpoints sends `X-Poll-Interval` (notifications and events do), so nothing reads it;
+  a later feature that uses those endpoints must obey it.
 - **Rationale**: 304s are free (probed: `X-Ratelimit-Used` unchanged over five 304s); the typical total stays well
   under 10 % of each budget (see "Polling plan").
 - **Alternatives considered**: webhooks (need a URL GitHub can reach; possible later through a relay the user
@@ -264,8 +270,8 @@ The user asked for the latest versions of every dependency. Checked on 2026-12-2
   images, crash reports or the repository; `.gitignore` covers `credentials.env` and `.env` files.
 - Privacy: the device is visible on camera when the user streams: private repository names, PR titles and alert
   counts stay hidden unless the user turns them on; logs contain status codes and counts, no titles.
-- Budget: shared with gh and agents of the same user; serial requests; obey `retry-after`, `x-ratelimit-reset` and
-  `X-Poll-Interval`; slow down below 20 %; stop polling hidden controls.
+- Budget: shared with gh and agents of the same user; serial requests; obey `retry-after` and `x-ratelimit-reset`
+  and send nothing to a rate-limited resource before its reset; slow down below 20 %; stop polling hidden controls.
 - GraphQL timeouts: pages of 50, one topic per query, halve on 502/504.
 - Token expiry and revocation: "token" state on the controls (401); warn 14 days before expiry.
 - Branding: no GitHub logo or Octocat in the icons; the README says the plugin is not affiliated with GitHub.

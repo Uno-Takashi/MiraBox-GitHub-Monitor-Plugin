@@ -49,7 +49,8 @@ uv run python scripts/exe_smoke.py -- python main.py      # the same smoke test 
 
 Scenarios: `1` (normal), `setup` (no token), `offline`, `ratelimit`, `token`. `<skill>` is the
 `building-streamdock-integrations` folder of the Stream Dock skill. Other variables: `GITHUB_MONITOR_TOKEN`,
-`GITHUB_MONITOR_API_URL` / `GITHUB_MONITOR_STATUS_URL` (HTTPS, or http on 127.0.0.1 for tests),
+`GITHUB_MONITOR_API_URL` / `GITHUB_MONITOR_STATUS_URL` (only the real bases, or http on 127.0.0.1 or localhost for
+tests: the token never goes to another host),
 `GITHUB_MONITOR_CREDENTIALS_FILE`, `GITHUB_MONITOR_LOG_DIR`, `GITHUB_MONITOR_OPEN_LOG` (pages a press would open are
 written to this file instead; tests).
 

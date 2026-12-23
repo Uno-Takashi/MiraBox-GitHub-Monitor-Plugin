@@ -78,8 +78,9 @@ domain  <-  application  <-  adapters  <-  composition root (main.py)
   (key face B, control bars A, C, D; themes mono (default), neon, status; ASCII text). Regenerate `docs/images`.
 - **Versions.** `pyproject.toml`, `manifest.json` and `src/github_monitor/_version.py` agree (`tests/test_versions.py`).
   Never rename an action UUID or a setting key. Add a `CHANGELOG.md` entry for user-visible changes.
-- **Threads.** Reads happen only in the pollers' background jobs and the inspector's list job, never on the WebSocket
-  thread.
+- **Threads.** Reads and credential-store calls happen only in the pollers' background jobs and the inspector's
+  jobs, never on the WebSocket thread; the inspector's jobs always answer and log an unexpected failure by its type
+  only.
 - **Language.** English everywhere; "MiraBox Stream Dock" in prose. Conventional Commits.
 
 ## Gotchas
@@ -87,6 +88,10 @@ domain  <-  application  <-  adapters  <-  composition root (main.py)
 - GitHub's fine-grained tokens cannot read notifications or the Checks API and cover one owner: no notifications key,
   CI from Actions workflow runs, organizations later (research.md).
 - The newest workflow run may be a skipped helper: `domain/ci.py` decides by the newest commit with counted runs.
+- The runs API's `branch` filter matches `head_branch`, which for a fork's pull request is the fork's branch name:
+  `domain/ci.py` drops pull request events and runs of another head repository.
+- A rate limit blocks its whole resource (`core` or `graphql`) in the transport until the reset: no poller sends
+  anything to it meanwhile.
 - A GraphQL field the token cannot read comes back as an error with partial data: show "n/a", do not fail the read.
 - Stream Dock must be quit before replacing `GitHubMonitor.exe`, and reads the manifest only at start-up.
 - The packaged Windows plugin has no console; logs go to `logs/plugin.log` next to the executable

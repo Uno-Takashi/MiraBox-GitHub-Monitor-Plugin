@@ -61,7 +61,7 @@ ASCII text only (Pillow's default font).
 | III. Private by default on camera | `domain/privacy.py` decides every label: a private repository is "private" or its alias unless `showPrivate` is on; titles only with `showTitles`; alert counts only with `showCounts`; the login never on a picture. Logs name pollers by kind and number, never by repository. |
 | IV. Test-first against fakes | `tasks.md` puts every test task before its code; layers have their own tests; the end-to-end test starts `main.py` between a fake Stream Dock and the fake GitHub server; coverage gate 90 % (branch), ruff check and format, `tests/test_architecture.py`, `tests/test_versions.py`, `tests/test_gate_contract.py`, `tests/test_privacy.py` (no private name or token on any picture, message or log line). |
 | V. Clean Architecture | `src/github_monitor/{domain,application,adapters}` and the composition root `main.py`; the domain is pure; ports in `application/ports.py`; HTTP runs on poller threads, never on the WebSocket thread; one poller per data key shared by all controls. |
-| VI. A good API citizen | ETags on every REST read; one process-wide request lock; `retry-after`, `x-ratelimit-reset` and `X-Poll-Interval` obeyed; intervals multiplied by 3 below 20 % of a budget; no polling for hidden controls; exponential back-off (to 15 min) after failures; the last value stays, marked stale. |
+| VI. A good API citizen | ETags on every REST read; one process-wide request lock; `retry-after` and `x-ratelimit-reset` obeyed, and a rate-limited resource (`core`, `graphql`) blocked for every poller until its reset (none of the v1 endpoints sends `X-Poll-Interval`); intervals multiplied by 3 below 20 % of a budget; no polling for hidden controls; exponential back-off (to 15 min) after failures; the last value stays, marked stale. |
 | VII. Verified facts only | Response shapes come from the probes in `research.md`; anything not yet tried with a fine-grained token, keyring in a frozen build, macOS and `touchTap` is marked unverified in `research.md` and the README. |
 
 ## Project Structure
@@ -137,7 +137,7 @@ library facade in v1 (not in the spec).
 |---|---|---|---|
 | (no poller) | `GET /user` | on connect, and once for the login (cached until the token changes) | the account line, search queries that need the login |
 | (a cache, no poller) | `GET /user/repos?affiliation=owner&per_page=100&sort=pushed` (pages) + `GET /repos/{o}/{r}/actions/workflows?per_page=1` per repository not archived, all with ETags | read again after 30 min, or when the token changes | settings lists, the automatic set, default branches, visibility for the privacy rule |
-| `runs:<repo>:<branch>` | `GET /repos/{o}/{r}/actions/runs?branch=&exclude_pull_requests=true&per_page=20` + ETag | 30 s, 10 s while running | CI status key |
+| `runs:<repo>:<branch>` | `GET /repos/{o}/{r}/actions/runs?branch=&exclude_pull_requests=true&per_page=50` + ETag (pull request and fork runs dropped) | 30 s, 10 s while running | CI status key |
 | `overview` | the same runs request for every repository of the automatic set, ETags | 5 min, 1 min while a run is going | CI overview key, repository browser |
 | `repo-counts` | GraphQL: open PRs, issues and Dependabot alerts per owned repository (pages of 50) | 5 min | repository browser |
 | `counts:<mode>` | GraphQL `search(type: ISSUE, first: 0) { issueCount }` | 2 min | counts key |
@@ -158,7 +158,10 @@ Feedback: before the first read the picture shows `--` (loading); a press opens 
 and flashes nothing else; without a token it opens the token help (`docs/token.md` on GitHub); with nothing else to
 open (no repository chosen, nothing read yet) it flashes `showAlert`; a failed read keeps the
 last value in the faded colour with OFFLINE, RATE LIMIT hh:mm or TOKEN; no token shows SET UP. Credentials are
-looked up when a poller starts and again after `connect`; a new token takes effect at once without a restart.
+looked up on each read while none is known (a `credentials.env` or environment token that appears later is found);
+a found token is kept in memory until `connect` or `disconnect`, which take effect at once without a restart and make
+the transport forget the old token's expiry, budgets and rate-limit blocks. Verifying a candidate token changes none
+of that state.
 After the computer sleeps (the wall clock jumps ahead of the monotonic clock by more than a minute) every poller
 reads at once (FR-015); Stream Dock restarting restarts the plugin, which starts fresh.
 

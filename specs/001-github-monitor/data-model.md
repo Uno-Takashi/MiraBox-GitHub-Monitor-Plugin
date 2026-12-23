@@ -57,7 +57,7 @@ Every action has `theme`: `mono` (default) / `neon` / `status`. No setting ever 
 | Reading | Fields | Read by |
 |---|---|---|
 | Repo | owner, name, private, archived, default_branch, pushed_at, html_url, uses_actions | `repos` |
-| Run | id, head_sha, status, conclusion, html_url, path, created_at, updated_at | `runs:*`, `overview` |
+| Run | id, head_sha, status, conclusion, html_url, path, created_at, updated_at, event, head_repo | `runs:*`, `overview` |
 | CiSummary | state (`pass` / `fail` / `running` / `none`), url, finished_at, workflow | from runs (`domain/ci.py`) |
 | RepoCounts | open_prs, open_issues, open_alerts (None when not readable) | `repo-counts` |
 | PullRequest | number, repo, private, title, url, draft, review_decision, checks (`pass` / `fail` / `running` / `none`) | `queue:*` |

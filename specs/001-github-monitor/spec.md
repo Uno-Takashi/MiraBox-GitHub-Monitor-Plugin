@@ -356,8 +356,8 @@ Repositories and counting
   non-archived repository that uses GitHub Actions; users MUST be able to exclude repositories from that set in
   the settings.
 - **FR-018**: A repository's CI state MUST be that of the newest commit on its default branch (or the chosen
-  branch): the worst conclusion of that commit's runs wins, skipped and neutral runs are ignored, no runs means
-  "no CI".
+  branch): the worst conclusion of that commit's runs wins, skipped and neutral runs are ignored, runs of pull
+  requests (including a fork's branch of the same name) do not count, no runs means "no CI".
 - **FR-019**: Release downloads MUST count only assets matching the user's pattern (default: all assets).
 - **FR-020**: Security alerts MUST be counted at or above the chosen minimum severity (default: high).
 

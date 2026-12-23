@@ -15,9 +15,9 @@ fails when the two differ. Sources and reasoning: [../research.md](../research.m
 
 ## Connection and authentication
 
-- API base: `https://api.github.com` (`GITHUB_MONITOR_API_URL` overrides it for tests and must be `https://`,
-  or `http://` only for 127.0.0.1 and localhost). Status base: `https://www.githubstatus.com`
-  (`GITHUB_MONITOR_STATUS_URL`, same rule).
+- API base: `https://api.github.com`. `GITHUB_MONITOR_API_URL` may only name that same base or an `http://` base on
+  127.0.0.1 or localhost (the tests' fake server): the token never goes to another host. Status base:
+  `https://www.githubstatus.com` (`GITHUB_MONITOR_STATUS_URL`, same rule).
 - Headers to the API: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`,
   `X-GitHub-Api-Version: 2022-11-28`, `User-Agent: GitHubMonitor-StreamDock/<version>`, `If-None-Match` when an
   ETag is known. To the status page: `Accept: application/json`, the same User-Agent, no token.
@@ -35,11 +35,11 @@ fails when the two differ. Sources and reasoning: [../research.md](../research.m
 | viewer | read | `GET /user` | JSON: `login`; header `github-authentication-token-expiration` | connect, budget key, search queries | real service with a classic token, 2026-12-22 |
 | repositories | read | `GET /user/repos?affiliation=owner&per_page=100&sort=pushed&page=N` | JSON array: `full_name`, `owner.login`, `name`, `private`, `archived`, `default_branch`, `pushed_at`, `html_url` | settings lists, the automatic set | shape from the REST reference; listing probed 2026-12-22 |
 | workflows | read | `GET /repos/{owner}/{repo}/actions/workflows?per_page=1` | JSON: `total_count` | the automatic set (uses GitHub Actions) | REST reference, not probed |
-| workflow runs | read | `GET /repos/{owner}/{repo}/actions/runs?branch=<b>&exclude_pull_requests=true&per_page=20` | JSON: `workflow_runs[]`: `id`, `head_sha`, `status`, `conclusion`, `html_url`, `path`, `name`, `created_at`, `updated_at` | CI status key, overview, repository browser | real service, 2026-12-22 (ETag 304s free) |
+| workflow runs | read | `GET /repos/{owner}/{repo}/actions/runs?branch=<b>&exclude_pull_requests=true&per_page=50` | JSON: `workflow_runs[]`: `id`, `head_sha`, `status`, `conclusion`, `html_url`, `path`, `event`, `head_repository.full_name`, `created_at`, `updated_at`; runs of pull request events or of another head repository (forks) do not count | CI status key, overview, repository browser | real service, 2026-12-22 (ETag 304s free); the fork filter with the fake server |
 | latest release | read | `GET /repos/{owner}/{repo}/releases/latest` | JSON: `html_url`, `assets[]`: `name`, `download_count` | releases key | real service, 2026-12-22 |
 | releases | read | `GET /repos/{owner}/{repo}/releases?per_page=100` | JSON array of releases | releases key (`which = all`) | real service, 2026-12-22 |
 | rate limit | read | `GET /rate_limit` | JSON: `resources.core`, `resources.graphql`: `limit`, `remaining`, `reset` | budget key | real service, 2026-12-22 (does not count) |
-| GraphQL | read | `POST /graphql` with `{"query": <document>, "variables": {...}}`; the documents in `adapters/github/queries.py`: `search_counts(n)` (generated aliases q0.., one variable each), `PULL_REQUEST_QUEUE`, `REPOSITORY_COUNTS`, `alerts(n)` (aliases r0.., owner and name variables, 20 repositories per query), `CONTRIBUTIONS` | JSON `data`, `errors` | counts, queue, repository browser, alerts, contributions | search, counts and calendar probed 2026-12-22 with a classic token |
+| GraphQL | read | `POST /graphql` with `{"query": <document>, "variables": {...}}`; the documents in `adapters/github/queries.py`: `search_counts(n)` (generated aliases q0.., one variable each), `PULL_REQUEST_QUEUE`, `REPOSITORY_COUNTS`, `alerts(n)` (aliases r0.., owner and name variables, 20 repositories per query, 100 alerts each) and `ALERTS_PAGE` (the next 100 of one repository, by `pageInfo.endCursor`), `CONTRIBUTIONS` | JSON `data`, `errors` | counts, queue, repository browser, alerts, contributions | search, counts and calendar probed 2026-12-22 with a classic token |
 | status | read | `GET https://www.githubstatus.com/api/v2/status.json` | JSON: `status.indicator`, `status.description` | status key | real service, 2026-12-22 |
 | components | read | `GET https://www.githubstatus.com/api/v2/components.json` | JSON: `components[]`: `name`, `status` | status key, when not operational | real service, 2026-12-22 |
 
@@ -66,7 +66,7 @@ The request gate's allow-list, exactly (method, destination, path pattern):
 |---|---|---|
 | 304 | not modified (ETag) | the cached body; does not count against the budget |
 | 401 | token invalid, expired or revoked | TOKEN on every control that needs it; polling stops until a new token |
-| 403 or 429 with `x-ratelimit-remaining: 0` or `retry-after` | rate limited | RATE LIMIT until `x-ratelimit-reset` / `retry-after`; no request before |
+| 403 or 429 with `x-ratelimit-remaining: 0` or `retry-after`; an answer with `x-ratelimit-remaining: 0`; GraphQL `RATE_LIMITED` | rate limited | the resource (`core` or `graphql`) is blocked until `x-ratelimit-reset` / `retry-after` (the learnt GraphQL reset for `RATE_LIMITED`, else 60 s): every poller of it shows RATE LIMIT and nothing is sent before the reset |
 | 403 otherwise, 404 | no access (permission or repository) | "no access" |
 | 5xx, timeout, network error | GitHub or the network unavailable | OFFLINE, last value faded, back-off 30 s doubling to 15 min |
 | GraphQL `errors` with partial `data` | a field the token cannot read (for example alerts) | the readable part is used; the rest shows "n/a" |
